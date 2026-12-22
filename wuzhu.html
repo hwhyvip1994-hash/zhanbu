@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>易 · 五铢钱占</title>
+<style>
+:root{
+  --paper:#f2ebdd;
+  --paper-deep:#e8dfcc;
+  --card:#f8f3e8;
+  --stage:#ebe3d2;
+  --ink:#2c251e;
+  --ink-soft:#5a4d3f;
+  --muted:#8b7d6b;
+  --line:#d8ccb8;
+  --line-soft:#e5dbc9;
+  --cinnabar:#993928;
+  --cinnabar-deep:#7e2c1e;
+  --cinnabar-soft:#b85340;
+  --seal:#a33828;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:"Songti SC","Noto Serif SC","STSong","SimSun",Georgia,serif;line-height:1.65;}
+body{
+  min-height:100vh;
+  background:linear-gradient(180deg,#efe7d5 0%,#e3d7bf 100%);
+  display:flex;justify-content:center;
+  padding:12px 12px 40px;
+}
+.app{
+  width:100%;max-width:520px;
+  background:var(--paper-deep);
+  border:1px solid #ddd2be;
+  border-radius:14px;
+  box-shadow:0 8px 24px rgba(54,38,18,.08);
+  overflow:hidden;
+}
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 16px 8px;
+  font-size:12px;color:var(--muted);letter-spacing:.12em;
+}
+.title-block{
+  text-align:center;padding:2px 16px 12px;
+}
+.title-block h1{
+  margin:0;
+  font-size:30px;font-weight:600;letter-spacing:.26em;
+  padding-left:.26em;
+  color:#2b2118;
+}
+.title-block .sub{
+  margin-top:4px;
+  font-size:12px;color:var(--muted);letter-spacing:.2em;
+}
+.rule-line{
+  height:1px;margin:0 18px;
+  background:linear-gradient(90deg,transparent,var(--line) 15%,var(--line) 85%,transparent);
+}
+
+/* 铜钱展示舞台 */
+.stage-wrap{padding:14px 16px 10px;}
+.stage{
+  position:relative;
+  border-radius:10px;
+  background:
+    radial-gradient(ellipse at 50% 35%, #f6f1e5 0%, #e7dfce 58%, #d8ceb8 100%);
+  border:1px solid #d5c9b3;
+  box-shadow:inset 0 2px 10px rgba(80,60,30,.08);
+  padding:26px 12px 18px;
+  display:flex;flex-direction:column;align-items:center;
+  overflow:hidden;
+  min-height:216px;
+}
+.stage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 45%, transparent 45%, rgba(92,70,36,.07) 100%);
+}
+.stage-tools{
+  position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:2;
+}
+.tool-pill{
+  border:1px solid rgba(120,96,60,.28);
+  background:rgba(44,37,30,.72);
+  color:#f3e8d2;
+  border-radius:999px;
+  padding:4px 9px;
+  font-size:11px;letter-spacing:.06em;
+  cursor:pointer;
+}
+.tool-pill:active{transform:scale(.97);}
+
+.coins-row{
+  display:flex;justify-content:center;align-items:center;gap:16px;
+  perspective:900px;
+  min-height:106px;
+  z-index:1;
+}
+.coin-slot{
+  width:94px;height:94px;
+  position:relative;
+  perspective:800px;
+  transition:transform .85s cubic-bezier(.22,.61,.36,1);
+}
+.coin-3d{
+  width:100%;height:100%;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform .88s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+.coin-3d.flipping{
+  transition:transform .78s cubic-bezier(.25,.46,.45,.94);
+}
+.coin-face{
+  position:absolute;inset:0;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  border-radius:50%;
+  filter:drop-shadow(0 6px 8px rgba(66,45,18,.26)) drop-shadow(0 1px 1px rgba(255,240,200,.35));
+}
+.coin-face.back{
+  transform:rotateY(180deg);
+}
+.coin-face svg{
+  width:100%;height:100%;display:block;
+}
+.coin-slot.lifted{
+  transform:translateY(-7px) scale(1.03);
+}
+
+.stage-caption{
+  margin-top:16px;text-align:center;z-index:1;
+}
+.stage-caption .main{
+  font-size:17px;font-weight:600;letter-spacing:.14em;color:#352a1e;
+}
+.stage-caption .sub{
+  font-size:12px;color:var(--muted);letter-spacing:.22em;margin-top:3px;
+}
+
+/* 掷钱即时结果条 */
+.throw-status{
+  margin-top:10px;
+  min-height:22px;
+  font-size:12px;
+  color:var(--ink-soft);
+  letter-spacing:.06em;
+  text-align:center;
+}
+.throw-status .tag{
+  display:inline-block;
+  border:1px solid #cbbca3;
+  background:#f6f0e3;
+  color:#5b4933;
+  border-radius:3px;
+  padding:1px 6px;
+  margin:0 3px;
+  font-size:11px;
+}
+
+/* 输入与按钮区 */
+.control-card{
+  margin:12px 16px 0;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:14px;
+  box-shadow:0 2px 8px rgba(74,54,26,.04);
+}
+.field-label{
+  display:block;font-size:13px;color:var(--ink-soft);margin-bottom:7px;letter-spacing:.08em;
+}
+.question-input{
+  width:100%;
+  border:1px solid #d5c8b2;
+  background:#fcf9f1;
+  color:var(--ink);
+  border-radius:6px;
+  padding:11px 12px;
+  font:inherit;font-size:15px;
+  outline:none;
+  transition:border-color .2s;
+}
+.question-input:focus{border-color:#b59463;background:#fffdf7;}
+.question-input::placeholder{color:#a99b87;}
+
+.primary-btn{
+  width:100%;
+  margin-top:11px;
+  border:1px solid var(--cinnabar-deep);
+  background:linear-gradient(180deg,#a64130 0%,#8d3223 100%);
+  color:#fbf3e4;
+  font:inherit;
+  font-size:16px;
+  letter-spacing:.22em;
+  padding:12px 14px;
+  border-radius:6px;
+  cursor:pointer;
+  box-shadow:0 2px 6px rgba(126,44,30,.22), inset 0 1px 0 rgba(255,220,190,.25);
+  transition:opacity .2s, transform .12s, background .2s;
+}
+.primary-btn:active{transform:translateY(1px);background:#7e2c1e;}
+.primary-btn:disabled{opacity:.55;cursor:default;}
+
+.secondary-row{
+  display:flex;gap:8px;margin-top:9px;
+}
+.ghost-btn{
+  flex:1;
+  border:1px solid var(--line);
+  background:#f3ecdd;
+  color:var(--ink-soft);
+  font:inherit;font-size:13px;
+  padding:9px 10px;
+  border-radius:6px;
+  letter-spacing:.1em;
+  cursor:pointer;
+}
+.ghost-btn:active{background:#e9dfcc;}
+.ghost-btn:disabled{opacity:.45;cursor:default;}
+
+.footer-note{
+  text-align:center;font-size:12px;color:var(--muted);
+  padding:12px 16px 14px;letter-spacing:.12em;
+}
+
+/* 卦象区 */
+.spread-section{
+  margin:14px 16px 0;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:16px 14px;
+  display:none;
+}
+.spread-section.show{display:block;}
+.spread-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  border-bottom:1px solid var(--line-soft);
+  padding-bottom:8px;margin-bottom:12px;
+}
+.spread-head h2{
+  margin:0;font-size:16px;font-weight:600;letter-spacing:.14em;color:#3a2d1f;
+}
+.spread-head .progress-txt{
+  font-size:12px;color:var(--muted);
+}
+
+.hex-layout{
+  display:flex;gap:16px;justify-content:center;align-items:flex-start;
+  padding:6px 0 4px;
+}
+.hex-column{
+  flex:1;max-width:210px;display:flex;flex-direction:column;align-items:center;
+}
+.hex-caption{
+  font-size:13px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.08em;
+  min-height:20px;text-align:center;
+}
+.hex-caption strong{color:#2c2117;font-weight:600;}
+
+.yao-stack{
+  width:100%;
+  display:flex;flex-direction:column;gap:9px;
+  padding:10px 12px;
+  background:#f3ecdd;
+  border:1px solid #dfd3be;
+  border-radius:8px;
+}
+.yao-row{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:16px;
+  position:relative;
+}
+.yao-bar{
+  display:flex;gap:14px;width:118px;height:10px;
+}
+.yao-bar .seg{
+  flex:1;
+  background:linear-gradient(180deg,#4a3a29,#2b2117);
+  border-radius:1px;
+  box-shadow:0 1px 1px rgba(255,255,255,.25);
+}
+.yao-bar.yin .seg{
+  flex:1;
+}
+.yao-bar.yang .single{
+  width:100%;
+  background:linear-gradient(180deg,#4a3a29,#2b2117);
+  border-radius:1px;
+}
+.yao-mark{
+  width:16px;text-align:center;
+  font-size:13px;color:var(--cinnabar);
+  font-weight:bold;
+  font-family:Georgia,serif;
+}
+.yao-pos{
+  position:absolute;left:0;
+  font-size:10px;color:#9a8b76;width:14px;text-align:left;
+}
+.yao-row.empty .yao-bar .seg,
+.yao-row.empty .yao-bar .single{
+  background:transparent;
+  border:1px dashed #cbbda6;
+  box-shadow:none;
+}
+
+.throw-history{
+  margin-top:14px;
+  border-top:1px solid var(--line-soft);
+  padding-top:10px;
+  display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px;
+  font-size:12px;color:var(--ink-soft);
+}
+.throw-history .item{
+  background:#f3ecdd;border:1px solid #e1d6c2;border-radius:4px;
+  padding:4px 8px;
+}
+
+/* 解读区 */
+.reading-box{
+  margin-top:14px;
+  border-top:1px solid var(--line);
+  padding-top:14px;
+}
+.reading-question{
+  font-size:13px;color:var(--ink-soft);
+  background:#f3ecdd;border-left:3px solid var(--cinnabar);
+  padding:7px 10px;border-radius:0 4px 4px 0;margin-bottom:12px;
+}
+.gua-pair{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;
+}
+.gua-card{
+  background:#f5efe2;border:1px solid #dfd4bf;border-radius:7px;padding:10px;
+}
+.gua-card .role{font-size:11px;color:var(--muted);letter-spacing:.12em;}
+.gua-card .gname{font-size:16px;font-weight:600;color:#2f2316;margin:2px 0 4px;}
+.gua-card .gmeta{font-size:12px;color:var(--ink-soft);}
+.gua-block{margin-top:10px;}
+.gua-block h4{
+  margin:0 0 4px;font-size:13px;color:var(--cinnabar-deep);letter-spacing:.1em;font-weight:600;
+}
+.gua-block p{
+  margin:0;font-size:14px;color:#3a2f23;line-height:1.75;
+}
+.gua-block .xiang{color:var(--ink-soft);font-size:13px;margin-top:4px;}
+.advice-box{
+  margin-top:12px;padding:10px 12px;
+  background:#f2e9d7;border:1px solid #d9cbb1;border-radius:6px;
+  font-size:14px;color:#392e21;
+}
+
+/* 卦象记录 */
+.archive-section{
+  margin:16px 16px 0;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:14px;
+}
+.archive-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:8px;
+}
+.archive-header h3{margin:0;font-size:15px;font-weight:600;letter-spacing:.12em;color:#382c1e;}
+.archive-list{display:flex;flex-direction:column;gap:8px;}
+.archive-item{
+  border:1px solid #e0d5c1;background:#f4ede0;border-radius:6px;padding:9px 10px;
+  font-size:13px;color:var(--ink-soft);
+}
+.archive-item b{color:#30251a;font-weight:600;}
+.archive-item .time{float:right;font-size:11px;color:#978972;}
+.archive-empty{font-size:13px;color:var(--muted);padding:6px 0;}
+
+.seal{
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--seal);color:var(--seal);
+  border-radius:3px;padding:1px 4px;font-size:10px;letter-spacing:.08em;
+  transform:rotate(-3deg);opacity:.85;
+}
+
+@media (max-width:390px){
+  .coins-row{gap:10px;}
+  .coin-slot{width:82px;height:82px;}
+  .title-block h1{font-size:26px;}
+  .hex-layout{gap:8px;}
+  .yao-bar{width:96px;gap:10px;}
+  .throw-history{grid-template-columns:1fr;}
+}
+
+/* 爻辞：可点击爻位 */
+.yao-row{cursor:pointer;}
+.yao-row:hover .yao-bar{filter:brightness(1.04);}
+.yao-row.active .yao-bar{outline:2px solid #b85340;outline-offset:2px;}
+.yao-text{margin-top:14px;padding:12px 14px;background:#f6f0e2;border:1px solid #dfd3be;border-radius:8px;display:none;}
+.yao-text .yt-head{font-size:13px;color:#5b4933;letter-spacing:.06em;margin-bottom:6px;}
+.yao-text .yt-body{font-size:16px;color:#2c2117;line-height:1.7;letter-spacing:.04em;}
+.yao-text .yt-plain{margin-top:8px;padding-top:8px;border-top:1px dashed #d8ccb8;font-size:14px;color:#5a4d3f;line-height:1.75;}
+.yao-text .yt-plain b{color:#7e2c1e;font-weight:600;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <span>易 · 五铢钱占</span>
+    <span>乾坤有序</span>
+  </div>
+
+  <div class="title-block">
+    <h1>五铢</h1>
+    <div class="sub">三钱六掷 · 观象察变</div>
+  </div>
+  <div class="rule-line"></div>
+
+  <!-- 铜钱舞台 -->
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <div class="stage-tools">
+        <button class="tool-pill" id="resetBtn" type="button">重置</button>
+        <button class="tool-pill" id="archiveJumpBtn" type="button">卦录</button>
+      </div>
+
+      <div class="coins-row" id="coinsRow">
+        <!-- 三枚五铢钱 -->
+      </div>
+
+      <div class="stage-caption">
+        <div class="main">一念既起，六爻乃成</div>
+        <div class="sub">静心 · 掷钱 · 成卦</div>
+      </div>
+      <div class="throw-status" id="throwStatus">未起卦 · 请静心默念所问</div>
+    </div>
+  </div>
+
+  <!-- 占问与起卦 -->
+  <div class="control-card">
+    <label class="field-label" for="questionInput">本次所问</label>
+    <input id="questionInput" class="question-input" type="text" maxlength="60" placeholder="请输入你想占问的事情……" autocomplete="off">
+    <button id="castBtn" class="primary-btn" type="button">开始起卦</button>
+    <div class="secondary-row">
+      <button id="autoBtn" class="ghost-btn" type="button" disabled>连掷余爻</button>
+      <button id="newBtn" class="ghost-btn" type="button">重新起卦</button>
+    </div>
+  </div>
+
+  <div class="footer-note">传统文化体验 · 卦象记录<br><a href="https://www.eee-learning.com/book/181" target="_blank" rel="noopener" style="color:var(--muted)">延伸阅读：易學網《易經今解》</a></div>
+
+  <!-- 卦象绘制区 -->
+  <div class="spread-section" id="spreadSection">
+    <div class="spread-head">
+      <h2>六爻卦象</h2>
+      <span class="progress-txt" id="progressTxt">0 / 6 爻</span>
+    </div>
+
+    <div class="hex-layout">
+      <div class="hex-column">
+        <div class="hex-caption" id="benCaption">本卦 · 待成</div>
+        <div class="yao-stack" id="benStack"></div>
+      </div>
+      <div class="hex-column" id="bianColumn" style="display:none;">
+        <div class="hex-caption" id="bianCaption">变卦 · 待定</div>
+        <div class="yao-stack" id="bianStack"></div>
+      </div>
+    </div>
+
+    <div class="yao-text" id="yaoText"></div>
+    <div class="throw-history" id="throwHistory" style="display:none"></div>
+
+    <div class="reading-box" id="readingBox" style="display:none;"></div>
+  </div>
+
+  <!-- 卦象记录 -->
+  <div class="archive-section" id="archiveSection">
+    <div class="archive-header">
+      <h3>卦象记录</h3>
+      <span class="seal">存思</span>
+    </div>
+    <div class="archive-list" id="archiveList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     一、汉五铢新铸铜钱 SVG 图形（金褐浅铜黄，无绿锈）
+     ========================================================= */
+  function buildCoinSVG(isFront){
+    // 正面：外郭 + 穿郭 + 篆书“五铢”（五右铢左）
+    // 背面：外郭 + 穿郭 + 素背微铸纹
+    return `
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <!-- 钱体基础暖金铜色 -->
+        <radialGradient id="gBody${isFront?'F':'B'}" cx="35%" cy="28%" r="78%">
+          <stop offset="0%" stop-color="#f2db9f"/>
+          <stop offset="28%" stop-color="#ddb96f"/>
+          <stop offset="68%" stop-color="#c39747"/>
+          <stop offset="92%" stop-color="#a5762c"/>
+          <stop offset="100%" stop-color="#865c1f"/>
+        </radialGradient>
+        <!-- 铸地凹陷处柔和铜黄 -->
+        <radialGradient id="gField${isFront?'F':'B'}" cx="42%" cy="36%" r="70%">
+          <stop offset="0%" stop-color="#e7c885"/>
+          <stop offset="55%" stop-color="#cfa75b"/>
+          <stop offset="100%" stop-color="#b4893d"/>
+        </radialGradient>
+        <!-- 外郭高光斜边 -->
+        <linearGradient id="gRim${isFront?'F':'B'}" x1="15%" y1="10%" x2="85%" y2="90%">
+          <stop offset="0%" stop-color="#faebc2"/>
+          <stop offset="35%" stop-color="#dfb96c"/>
+          <stop offset="75%" stop-color="#a87a2e"/>
+          <stop offset="100%" stop-color="#76501a"/>
+        </linearGradient>
+        <!-- 钱文与内郭浮雕色 -->
+        <linearGradient id="gRelief${isFront?'F':'B'}" x1="20%" y1="15%" x2="80%" y2="85%">
+          <stop offset="0%" stop-color="#7b571e"/>
+          <stop offset="48%" stop-color="#906827"/>
+          <stop offset="100%" stop-color="#b2863c"/>
+        </linearGradient>
+        <!-- 高光描边 -->
+        <linearGradient id="gHighlight${isFront?'F':'B'}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff1c9" stop-opacity=".88"/>
+          <stop offset="50%" stop-color="#e8c67e" stop-opacity=".35"/>
+          <stop offset="100%" stop-color="#6d4916" stop-opacity=".75"/>
+        </linearGradient>
+
+        <!-- 细腻铸造砂纹 -->
+        <filter id="castGrain${isFront?'F':'B'}" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.085" numOctaves="2" seed="${isFront?7:13}" result="noise"/>
+          <feColorMatrix type="matrix" in="noise" result="softNoise"
+            values="0 0 0 0 0.55
+                    0 0 0 0 0.40
+                    0 0 0 0 0.16
+                    0 0 0 0.085 0"/>
+          <feComposite in="softNoise" in2="SourceGraphic" operator="atop"/>
+        </filter>
+
+        <!-- 金属浮雕微影 -->
+        <filter id="emboss${isFront?'F':'B'}" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="-1.2" dy="-1.2" stdDeviation="0.7" flood-color="#fff0c4" flood-opacity="0.72"/>
+          <feDropShadow dx="1.3" dy="1.4" stdDeviation="0.9" flood-color="#5e3e10" flood-opacity="0.68"/>
+        </filter>
+
+        <!-- 穿郭与钱体阴影 -->
+        <filter id="softShadow${isFront?'F':'B'}" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="1.2" dy="1.5" stdDeviation="1.2" flood-color="#4d320b" flood-opacity="0.45"/>
+        </filter>
+
+        <!-- 外圆裁切 -->
+        <clipPath id="clipOuter${isFront?'F':'B'}">
+          <circle cx="100" cy="100" r="95"/>
+        </clipPath>
+
+        <!-- 方孔裁切（含微圆角） -->
+        <mask id="maskHole${isFront?'F':'B'}">
+          <rect x="0" y="0" width="200" height="200" fill="white"/>
+          <rect x="78" y="78" width="44" height="44" rx="3" fill="black"/>
+        </mask>
+      </defs>
+
+      <!-- 底部微弱投影底圆 -->
+      <circle cx="100" cy="101.5" r="95" fill="#634315" opacity="0.32"/>
+
+      <!-- 外郭与钱体 -->
+      <g clip-path="url(#clipOuter${isFront?'F':'B'})">
+        <circle cx="100" cy="100" r="95" fill="url(#gRim${isFront?'F':'B'})"/>
+        <circle cx="100" cy="100" r="86" fill="url(#gBody${isFront?'F':'B'})"/>
+        <circle cx="100" cy="100" r="85" fill="url(#gField${isFront?'F':'B'})" filter="url(#castGrain${isFront?'F':'B'})" opacity="0.96"/>
+
+        <!-- 背面轻微同心轮纹（铸造旋纹，非铜锈） -->
+        ${!isFront ? `
+          <circle cx="100" cy="100" r="76" fill="none" stroke="#b78b3f" stroke-width="0.9" opacity="0.32"/>
+          <circle cx="100" cy="100" r="67" fill="none" stroke="#f0d49a" stroke-width="0.7" opacity="0.28"/>
+          <circle cx="100" cy="100" r="58" fill="none" stroke="#a67a32" stroke-width="0.8" opacity="0.24"/>
+        ` : `
+          <!-- 正面四角微铸痕与地章细微起伏 -->
+          <circle cx="100" cy="100" r="72" fill="none" stroke="#e8c882" stroke-width="0.8" opacity="0.25"/>
+        `}
+
+        <!-- 外郭内沿凸起棱线 -->
+        <circle cx="100" cy="100" r="86.5" fill="none" stroke="url(#gHighlight${isFront?'F':'B'})" stroke-width="2.4"/>
+        <circle cx="100" cy="100" r="93.4" fill="none" stroke="url(#gHighlight${isFront?'F':'B'})" stroke-width="2.2"/>
+
+        <!-- 内方郭（穿郭） -->
+        <path d="M74 72 H126 A4 4 0 0 1 130 76 V124 A4 4 0 0 1 126 128 H74 A4 4 0 0 1 70 124 V76 A4 4 0 0 1 74 72 Z"
+              fill="none" stroke="url(#gRelief${isFront?'F':'B'})" stroke-width="7.5" filter="url(#softShadow${isFront?'F':'B'})"/>
+        <path d="M74 72 H126 A4 4 0 0 1 130 76 V124 A4 4 0 0 1 126 128 H74 A4 4 0 0 1 70 124 V76 A4 4 0 0 1 74 72 Z"
+              fill="none" stroke="url(#gHighlight${isFront?'F':'B'})" stroke-width="1.4"/>
+
+        ${isFront ? `
+          <!-- 篆书“五”（右）与“铢”（左）浮雕 -->
+          <g fill="none" stroke="url(#gReliefF)" stroke-linecap="round" stroke-linejoin="round" filter="url(#embossF)">
+            <!-- 五：小篆结体，居中于右侧 -->
+            <g stroke-width="5.4">
+              <path d="M116 53 H146"/>
+              <path d="M121 53 V145"/>
+              <path d="M141 53 V145"/>
+              <path d="M114 97 H148"/>
+              <path d="M118 145 H144"/>
+              <path d="M126 53 L134 97 L126 145" stroke-width="4.8"/>
+              <path d="M138 53 L131 97 L138 145" stroke-width="4.8"/>
+            </g>
+
+            <!-- 铢：左金右朱，居中于左侧 -->
+            <g stroke-width="4.8">
+              <!-- 金旁（小篆金） -->
+              <path d="M79 50 L64 71 H94 Z"/>
+              <path d="M79 68 V148"/>
+              <path d="M67 89 H91"/>
+              <path d="M64 113 H94"/>
+              <path d="M69 132 H89"/>
+              <path d="M68 148 H90"/>
+              <!-- 朱（小篆朱） -->
+              <path d="M105 58 V148"/>
+              <path d="M98 76 H116"/>
+              <path d="M96 99 H117"/>
+              <path d="M91 122 H118"/>
+              <path d="M105 99 L91 145"/>
+              <path d="M105 99 L119 145"/>
+            </g>
+          </g>
+          <!-- 钱文微金高光细线 -->
+          <g fill="none" stroke="#f7e3b0" stroke-opacity="0.42" stroke-width="1.1" stroke-linecap="round">
+            <path d="M116 51.5 H146"/>
+            <path d="M120 51.5 V143"/>
+            <path d="M140 51.5 V143"/>
+            <path d="M78 48.5 L63 69.5"/>
+            <path d="M104 56.5 V146"/>
+          </g>
+        ` : `
+          <!-- 背面素背，仅保留干净地章与穿郭 -->
+          <rect x="70" y="70" width="60" height="60" rx="4" fill="none" stroke="#f1d79f" stroke-opacity="0.35" stroke-width="1"/>
+        `}
+      </g>
+
+      <!-- 外郭最外缘压边 -->
+      <circle cx="100" cy="100" r="94.3" fill="none" stroke="#6f4d19" stroke-opacity="0.72" stroke-width="1.2"/>
+      <circle cx="100" cy="100" r="93.8" fill="none" stroke="#f8e7b9" stroke-opacity="0.36" stroke-width="0.8"/>
+
+      <!-- 中央方孔镂空，透出背景 -->
+      <rect x="78" y="78" width="44" height="44" rx="3" fill="none"/>
+      <rect x="77.2" y="77.2" width="45.6" height="45.6" rx="3.2" fill="none" stroke="#5b3c10" stroke-opacity="0.78" stroke-width="1.8"/>
+      <rect x="79.2" y="79.2" width="41.6" height="41.6" rx="2.2" fill="none" stroke="#f6e1ad" stroke-opacity="0.48" stroke-width="0.9"/>
+    </svg>`;
+  }
+
+  /* =========================================================
+     二、六十四卦数据（按 上卦*8 + 下卦 索引）
+     八卦索引：0坤 1震 2坎 3兑 4艮 5离 6巽 7乾
+     ========================================================= */
+  const TRIGRAMS = [
+    {name:"坤", nature:"地", bits:[0,0,0]},
+    {name:"震", nature:"雷", bits:[1,0,0]},
+    {name:"坎", nature:"水", bits:[0,1,0]},
+    {name:"兑", nature:"泽", bits:[1,1,0]},
+    {name:"艮", nature:"山", bits:[0,0,1]},
+    {name:"离", nature:"火", bits:[1,0,1]},
+    {name:"巽", nature:"风", bits:[0,1,1]},
+    {name:"乾", nature:"天", bits:[1,1,1]}
+  ];
+
+  // 64卦表：key = upper*8 + lower
+  const HEXAGRAMS = {
+    // 上坤 (0)
+    0:  {name:"坤为地", sym:"☷☷", gua:"元亨，利牝马之贞。君子有攸往，先迷后得主，利西南得朋，东北丧朋。安贞吉。", xiang:"地势坤，君子以厚德载物。", advice:"宜顺承、包容、守正蓄势，不宜急躁争先。以稳定根基与耐心推进为要。"},
+    1:  {name:"地雷复", sym:"☷☳", gua:"亨。出入无疾，朋来无咎。反复其道，七日来复，利有攸往。", xiang:"雷在地中，复；先王以至日闭关，商旅不行，后不省方。", advice:"一阳来复，转机初现。宜静养复盘、循序恢复，把握微小但真实的新开始。"},
+    2:  {name:"地水师", sym:"☷☵", gua:"贞，丈人吉，无咎。", xiang:"地中有水，师；君子以容民畜众。", advice:"事在组织与纪律。宜明确规则、托付可靠之人，谋定而后动。"},
+    3:  {name:"地泽临", sym:"☷☱", gua:"元亨，利贞。至于八月有凶。", xiang:"泽上有地，临；君子以教思无穷，容保民无疆。", advice:"势能上升，宜亲临督导、诚意相待，但需防盛极而衰，早作长远安排。"},
+    4:  {name:"地山谦", sym:"☷☶", gua:"亨，君子有终。", xiang:"地中有山，谦；君子以裒多益寡，称物平施。", advice:"谦卑持中反得圆满。收敛锋芒、让利与人，可获长久支持。"},
+    5:  {name:"地火明夷", sym:"☷☲", gua:"利艰贞。", xiang:"明入地中，明夷；君子以莅众，用晦而明。", advice:"环境晦暗时宜藏锋守正，先保全自身与核心判断，不宜强出头。"},
+    6:  {name:"地风升", sym:"☷☴", gua:"元亨，用见大人，勿恤，南征吉。", xiang:"地中生木，升；君子以顺德，积小以高大。", advice:"积小成大，稳步上行。宜主动求见贤达、持续积累，方向明确则吉。"},
+    7:  {name:"地天泰", sym:"☷☷☰", gua:"小往大来，吉亨。", xiang:"天地交，泰；后以财成天地之道，辅相天地之宜，以左右民。", advice:"上下通达、内外相济。宜顺势推进合作与资源流通，同时居安思危。"},
+    // 上震 (1)
+    8:  {name:"雷地豫", sym:"☳☷", gua:"利建侯行师。", xiang:"雷出地奋，豫；先王以作乐崇德，殷荐之上帝，以配祖考。", advice:"和乐振奋之象，宜顺势筹备、鼓舞人心；但不可耽于安逸而失戒备。"},
+    9:  {name:"震为雷", sym:"☳☳", gua:"亨。震来虩虩，笑言哑哑。震惊百里，不丧匕鬯。", xiang:"洊雷，震；君子以恐惧修省。", advice:"变动与震动带来警醒。临事不乱、先安内心，再校正行动，反能转危为安。"},
+    10: {name:"雷水解", sym:"☳☵", gua:"利西南，无所往，其来复吉。有攸往，夙吉。", xiang:"雷雨作，解；君子以赦过宥罪。", advice:"困局松动、宜解不宜结。及时化解旧怨、清理遗留问题，早行动更有利。"},
+    11: {name:"雷泽归妹", sym:"☳☱", gua:"征凶，无攸利。", xiang:"泽上有雷，归妹；君子以永终知敝。", advice:"名分与节奏易失配。不宜仓促强求，需先厘清关系、责任与长期后果。"},
+    12: {name:"雷山小过", sym:"☳☶", gua:"亨，利贞，可小事，不可大事。飞鸟遗之音，不宜上宜下，大吉。", xiang:"山上有雷，小过；君子以行过乎恭，丧过乎哀，用过乎俭。", advice:"宜做小步调整、关注细节，不宜大张旗鼓或冒进扩张。谦下则吉。"},
+    13: {name:"雷火丰", sym:"☳☲", gua:"亨，王假之，勿忧，宜日中。", xiang:"雷电皆至，丰；君子以折狱致刑。", advice:"盛大明朗之时，宜果断明断、把握窗口；亦须防盛极转衰，未雨绸缪。"},
+    14: {name:"雷风恒", sym:"☳☴", gua:"亨，无咎，利贞，利有攸往。", xiang:"雷风，恒；君子以立不易方。", advice:"守常与坚持见功。方向既定，就按节奏持续执行，不宜频繁摇摆。"},
+    15: {name:"雷天大壮", sym:"☳☰", gua:"利贞。", xiang:"雷在天上，大壮；君子以非礼弗履。", advice:"力量充足但忌恃强冒进。以正当方式推进，收敛脾气，方能保其壮。"},
+    // 上坎 (2)
+    16: {name:"水地比", sym:"☵☷", gua:"吉。原筮，元永贞，无咎。不宁方来，后夫凶。", xiang:"地上有水，比；先王以建万国，亲诸侯。", advice:"亲比合作、择善而从。宜主动建立信任与联盟，迟疑落单则不利。"},
+    17: {name:"水雷屯", sym:"☵☳", gua:"元亨，利贞，勿用有攸往，利建侯。", xiang:"云雷，屯；君子以经纶。", advice:"草创阶段艰难但生机在内。宜先立框架、聚拢助力，不宜急于求成。"},
+    18: {name:"坎为水", sym:"☵☵", gua:"习坎，有孚，维心亨，行有尚。", xiang:"水洊至，习坎；君子以常德行，习教事。", advice:"险阻重重，唯诚信与定心可通。稳守底线、反复演练应对，不冒无谓风险。"},
+    19: {name:"水泽节", sym:"☵☱", gua:"亨。苦节不可贞。", xiang:"泽上有水，节；君子以制数度，议德行。", advice:"有节制方能长久。宜明确边界与预算，但不可苛刻过度，留出弹性。"},
+    20: {name:"水山蹇", sym:"☵☶", gua:"利西南，不利东北；利见大人，贞吉。", xiang:"山上有水，蹇；君子以反身修德。", advice:"前路有阻，宜暂停硬闯。反求诸己、寻求贵人协助，转换路径再进。"},
+    21: {name:"水火既济", sym:"☵☲", gua:"亨小，利贞。初吉终乱。", xiang:"水在火上，既济；君子以思患而豫防之。", advice:"阶段已成但隐患随之。宜守成防微杜渐，勿因一时圆满而松懈。"},
+    22: {name:"水风井", sym:"☵☴", gua:"改邑不改井，无丧无得，往来井井。汔至，亦未繘井，羸其瓶，凶。", xiang:"木上有水，井；君子以劳民劝相。", advice:"根本资源与长期价值不变。宜维护核心体系、修整工具与流程，切忌功亏一篑。"},
+    23: {name:"水天需", sym:"☵☰", gua:"有孚，光亨，贞吉。利涉大川。", xiang:"云上于天，需；君子以饮食宴乐。", advice:"等待时机并非停滞。蓄养实力、保持诚信与从容，条件成熟再渡大川。"},
+    // 上兑 (3)
+    24: {name:"泽地萃", sym:"☱☷", gua:"亨。王假有庙，利见大人，亨，利贞。用大牲吉，利有攸往。", xiang:"泽上于地，萃；君子以除戎器，戒不虞。", advice:"汇聚人气与资源之象。宜依托共同目标凝聚众力，同时预防内部摩擦。"},
+    25: {name:"泽雷随", sym:"☱☳", gua:"元亨，利贞，无咎。", xiang:"泽中有雷，随；君子以向晦入宴息。", advice:"顺势相随、灵活配合。放下执念，顺应时势与良善引导，但需守正不盲从。"},
+    26: {name:"泽水困", sym:"☱☵", gua:"亨，贞，大人吉，无咎。有言不信。", xiang:"泽无水，困；君子以致命遂志。", advice:"资源受困、辩解无力。宜少说多做、守住核心志向，等待转机。"},
+    27: {name:"兑为泽", sym:"☱☱", gua:"亨，利贞。", xiang:"丽泽，兑；君子以朋友讲习。", advice:"和悦沟通、彼此滋养。宜坦诚交流、以柔化刚，但避免讨好失度。"},
+    28: {name:"泽山咸", sym:"☱☶", gua:"亨，利贞，取女吉。", xiang:"山上有泽，咸；君子以虚受人。", advice:"感应相通、关系互动。宜以真诚与开放接纳对方，顺势促进合作。"},
+    29: {name:"泽火革", sym:"☱☲", gua:"巳日乃孚，元亨利贞，悔亡。", xiang:"泽中有火，革；君子以治历明时。", advice:"变革需时与信。先取得共识、选准节点，再推动更新，忌贸然翻覆。"},
+    30: {name:"泽风大过", sym:"☱☴", gua:"栋桡，利有攸往，亨。", xiang:"泽灭木，大过；君子以独立不惧，遁世无闷。", advice:"负荷过重或结构失衡。需果断调整承重点，必要时另辟蹊径，不可硬撑。"},
+    31: {name:"泽天夬", sym:"☱☰", gua:"扬于王庭，孚号，有厉。告自邑，不利即戎，利有攸往。", xiang:"泽上于天，夬；君子以施禄及下，居德则忌。", advice:"决断清除积弊之时。宜公开透明、留有余地，忌以暴制暴。"},
+    // 上艮 (4)
+    32: {name:"山地剥", sym:"☶☷", gua:"不利有攸往。", xiang:"山附于地，剥；上以厚下安宅。", advice:"剥落消退之象，宜静守止损。先保全根基与底线，不宜扩张或硬拼。"},
+    33: {name:"山雷颐", sym:"☶☳", gua:"贞吉。观颐，自求口实。", xiang:"山下有雷，颐；君子以慎言语，节饮食。", advice:"重养护与自给。管好言语、作息与资源循环，靠自身积累恢复元气。"},
+    34: {name:"山水蒙", sym:"☶☵", gua:"亨。匪我求童蒙，童蒙求我。初筮告，再三渎，渎则不告。利贞。", xiang:"山下出泉，蒙；君子以果行育德。", advice:"信息未明、需启导。宜虚心求教、明确规则，一次问清，忌反复猜疑。"},
+    35: {name:"山泽损", sym:"☶☱", gua:"有孚，元吉，无咎，可贞，利有攸往。曷之用？二簋可用享。", xiang:"山下有泽，损；君子以惩忿窒欲。", advice:"有所减省反得增益。舍去冗余、克制情绪与欲望，把资源用在关键处。"},
+    36: {name:"艮为山", sym:"☶☶", gua:"艮其背，不获其身；行其庭，不见其人。无咎。", xiang:"兼山，艮；君子以思不出其位。", advice:"适时止步、安守本位。停止无效消耗，把注意力收回当下可做之事。"},
+    37: {name:"山火贲", sym:"☶☲", gua:"亨。小利有攸往。", xiang:"山下有火，贲；君子以明庶政，无敢折狱。", advice:"文饰美化可助沟通，但不可掩盖本质。宜重内在实质，小事可成。"},
+    38: {name:"山风蛊", sym:"☶☴", gua:"元亨，利涉大川。先甲三日，后甲三日。", xiang:"山下有风，蛊；君子以振民育德。", advice:"积弊需整饬。先查清根源、周密计划，再动手修复，前后留出缓冲。"},
+    39: {name:"山天大畜", sym:"☶☰", gua:"利贞，不家食吉，利涉大川。", xiang:"天在山中，大畜；君子以多识前言往行，以畜其德。", advice:"厚积薄发、蓄养实力。宜广学储能、整合资源，待成熟后成大事。"},
+    // 上离 (5)
+    40: {name:"火地晋", sym:"☲☷", gua:"康侯用锡马蕃庶，昼日三接。", xiang:"明出地上，晋；君子以自昭明德。", advice:"光明上进、获得赏识。宜主动展示成果、保持谦明，顺势推进。"},
+    41: {name:"火雷噬嗑", sym:"☲☳", gua:"亨，利用狱。", xiang:"雷电，噬嗑；先王以明罚敕法。", advice:"有阻隔需咬合清除。宜依法明断、解决具体障碍，不可姑息拖延。"},
+    42: {name:"火水未济", sym:"☲☵", gua:"亨。小狐汔济，濡其尾，无攸利。", xiang:"火在水上，未济；君子以慎辨物居方。", advice:"尚未完成、接近收尾更需谨慎。理清次序与边界，勿在最后关头急躁失足。"},
+    43: {name:"火泽睽", sym:"☲☱", gua:"小事吉。", xiang:"上火下泽，睽；君子以同而异。", advice:"意见分歧、同中有异。求同存异、先办小事，不宜强求一致或扩大冲突。"},
+    44: {name:"火山旅", sym:"☲☶", gua:"小亨，旅贞吉。", xiang:"山上有火，旅；君子以明慎用刑，而不留狱。", advice:"行旅在外、根基未稳。宜谦和谨慎、轻装应变，守正不强求。"},
+    45: {name:"离为火", sym:"☲☲", gua:"利贞，亨。畜牝牛，吉。", xiang:"明两作，离；大人以继明照于四方。", advice:"光明依附、需有所依托。宜保持清醒与柔顺，借势发光而不灼伤他人。"},
+    46: {name:"火风鼎", sym:"☲☴", gua:"元吉，亨。", xiang:"木上有火，鼎；君子以正位凝命。", advice:"革新成器、稳定局面。宜选贤任能、定好位置与规则，促成转化。"},
+    47: {name:"火天大有", sym:"☲☰", gua:"元亨。", xiang:"火在天上，大有；君子以遏恶扬善，顺天休命。", advice:"丰盛通达、资源充足。宜扬善抑恶、分享成果，以德守成。"},
+    // 上巽 (6)
+    48: {name:"风地观", sym:"☴☷", gua:"盥而不荐，有孚颙若。", xiang:"风行地上，观；先王以省方观民设教。", advice:"观察与示范并重。先静观全局、体察人心，再以端正行动影响他人。"},
+    49: {name:"风雷益", sym:"☴☳", gua:"利有攸往，利涉大川。", xiang:"风雷，益；君子以见善则迁，有过则改。", advice:"增益与互助之时。宜主动利他、见善即从，行动与迁善皆有利。"},
+    50: {name:"风水涣", sym:"☴☵", gua:"亨。王假有庙，利涉大川，利贞。", xiang:"风行水上，涣；先王以享于帝立庙。", advice:"涣散需凝聚。宜重建共同信念与秩序，化散为通，再图推进。"},
+    51: {name:"风泽中孚", sym:"☴☱", gua:"豚鱼吉，利涉大川，利贞。", xiang:"泽上有风，中孚；君子以议狱缓死。", advice:"诚信感通为核心。宜以真心建立信任、留出宽厚余地，可涉难局。"},
+    52: {name:"风山渐", sym:"☴☶", gua:"女归吉，利贞。", xiang:"山上有木，渐；君子以居贤德善俗。", advice:"循序渐进、不可跳步。按阶段积累信誉与成果，稳步向前最吉。"},
+    53: {name:"风火家人", sym:"☴☲", gua:"利女贞。", xiang:"风自火出，家人；君子以言有物而行有恒。", advice:"内部秩序与分工为本。先安内再攘外，言行有物、职责清晰。"},
+    54: {name:"巽为风", sym:"☴☴", gua:"小亨，利有攸往，利见大人。", xiang:"随风，巽；君子以申命行事。", advice:"柔顺渗透、反复申明。宜借势沟通、细致推进，见贤达更利。"},
+    55: {name:"风天小畜", sym:"☴☰", gua:"亨。密云不雨，自我西郊。", xiang:"风行天上，小畜；君子以懿文德。", advice:"力量尚在蓄积，时机未足。宜修整细节、涵养实力，耐心等待。"},
+    // 上乾 (7)
+    56: {name:"天地否", sym:"☰☷", gua:"否之匪人，不利君子贞，大往小来。", xiang:"天地不交，否；君子以俭德辟难，不可荣以禄。", advice:"上下不通、闭塞不顺。宜收敛自保、少做重大扩张，等待格局转换。"},
+    57: {name:"天雷无妄", sym:"☰☳", gua:"元亨，利贞。其匪正有眚，不利有攸往。", xiang:"天下雷行，物与无妄；先王以茂对时，育万物。", advice:"守本心、不妄为。按事实与正道行事，忌投机取巧或夹杂私欲。"},
+    58: {name:"天水讼", sym:"☰☵", gua:"有孚，窒惕，中吉，终凶。利见大人，不利涉大川。", xiang:"天与水违行，讼；君子以作事谋始。", advice:"争执易起，宜慎始和解。把握中道、寻求公正调解，不宜斗到底。"},
+    59: {name:"天泽履", sym:"☰☱", gua:"履虎尾，不咥人，亨。", xiang:"上天下泽，履；君子以辨上下，定民志。", advice:"如履虎尾，重礼与分寸。按规则谨慎前行，可化险为夷。"},
+    60: {name:"天山遁", sym:"☰☶", gua:"亨，小利贞。", xiang:"天下有山，遁；君子以远小人，不恶而严。", advice:"适时退避、以退为进。远离消耗与是非，保持距离与原则。"},
+    61: {name:"天火同人", sym:"☰☲", gua:"同人于野，亨。利涉大川，利君子贞。", xiang:"天与火，同人；君子以类族辨物。", advice:"志同道合、公开合作。宜打破小圈子、凝聚共识，可成大事。"},
+    62: {name:"天风姤", sym:"☰☴", gua:"女壮，勿用取女。", xiang:"天下有风，姤；后以施命诰四方。", advice:"不期而遇之机，但需辨清来由。宜谨慎甄别，不可一见即深陷。"},
+    63: {name:"乾为天", sym:"☰☰", gua:"元亨利贞。", xiang:"天行健，君子以自强不息。", advice:"刚健进取、开创力强。宜自强不息、把握主动，但注意刚极防亢。"}
+  };
+
+  /* =========================================================
+     三、状态与元素引用
+     ========================================================= */
+  const $ = id => document.getElementById(id);
+  const coinsRow = $('coinsRow');
+  const throwStatus = $('throwStatus');
+  const questionInput = $('questionInput');
+  const castBtn = $('castBtn');
+  const autoBtn = $('autoBtn');
+  const newBtn = $('newBtn');
+  const resetBtn = $('resetBtn');
+  const archiveJumpBtn = $('archiveJumpBtn');
+  const spreadSection = $('spreadSection');
+  const progressTxt = $('progressTxt');
+  const benStack = $('benStack');
+  const bianStack = $('bianStack');
+  const benCaption = $('benCaption');
+  const bianCaption = $('bianCaption');
+  const bianColumn = $('bianColumn');
+  const throwHistory = $('throwHistory');
+  const readingBox = $('readingBox');
+  const archiveList = $('archiveList');
+
+  // 三枚铜钱当前状态：true=正面(字面)，false=背面(素背)
+  let coinFaces = [true, true, true];
+  // 当前六爻记录（下标0为初爻，下标5为上爻）
+  let throws = [];
+  let isCasting = false;
+  let sessionQuestion = "";
+  let sessionId = null;
+
+  // 渲染三枚铜钱 DOM
+  // 西汉五铢钱正面实物图（背面为素背，无字）
+  const COIN_FRONT_IMG = `<img src="data:image/webp;base64,UklGRug4AABXRUJQVlA4WAoAAAAQAAAAxwAAxwAAQUxQSJcIAAABDLVt2zDS/3c7mdoYERNAWb7T2JPJXTe06P8zZEf/qurbySLGjW1dJFm/2bZt27a9e3PWtm3b9u59W+NGJ7fwO6e6e+5M/6srrxEBQZLcuM0uIIDgEcqJdYJ5ANvYtqKkrP13RwauNWBkxngMI4KN2zaSMtWeP4ikmkKjECpRVIMyDanUWlJIJdWgn5oQFDEKmRQ+pF6j1tz2sHM6Hnjxva9aP+/77O2r9158oOOcw7Zdc1SvwkebyDhVFerkiPUOv+6lzsVogIs7X7ru8PVGyMJkoxMhz7T9gAWfdiFPq7U2xtr5OtYa46dikWfXpwsOaE/JMyIBqchz4t63/qSRUWtjnavfOmeNLkzwp1v3npj7nsYgILL+YpVT314ET6N77NtQV23guejtU1cRWXdR8faSiNrO/EQX6lAyC1X6kzPbcvtQ3fZKEA3f//VlAGrWMVT5fste3394bkeq6RHRmh1/147wBv7uWJOIlKiil277ogFMMcIdyPbgxW3TzKma12f/TwGYQiSIgPHtPt2/T6WczDvkO8DmvZAcC3x3SOZU5tjYa99vsrERILOhv9m3F0lZjV5bvF/0QnXe36ICnbzX8ljRC9l5rMV3Cjw64KKlcDkvaMdh6UUDfDDk6JZf+ygqQAN8vWWwQZHQ0BsB7VAJOg3cODTMqz1JtNWPsBaVobX4cSsiGRwS6nO5j6JS1MDlfSgJ7qfNeK+u40oFfuZ7M0iJsJrt2dXjmJUZsmtP3yogTS+u8/BYkQPmxWkwktCQ57O/rYrSWTw/hJJAdMYX0KgwNb6YEYQo2ujPTKstf25EKoCT7q7dtceo6hDdu3KfioWig+s8zFfwwH8wKcGrx/Q4foWHP8YLZ+0JOY2EnOAr+fREGK+REIMTvXDpMTmNiBzDJAkdnNOoyMGUsOhuLusRFbFuNwZRtH53prGR7vVLPxFLmvY3LKJDi7+nkSxXRfOXmcZIvmwWZYqQTS/BIEo0eKlJijJHuAQakaLGJSUOoGiPvB8rdw9SpenUxc7GC9YtnlqSCNnng8zGzHzQR4py7JXFRvFqcyWpUnQz6zVyYjcrQYRs/hk2drD4uVmKxu2t+VjsQreSalg3twYRpLGbNyhC9v8uH4tf6Lv+UjRmL8zHYhi6sCEjadYS6+IIZ5fMItkInoZBJGnwdANQtFmm8ZT6T15C9v4ENp6w+KS3FPXavTMbU7N3nUaIlb93Nqaw7vuVhajPHpTZuJqDSNVnf8xsXM2PdZmE9s1sbM2+lNSx6Z17MhNZgy97izrqt800vrJtz9WCXsvK8S2+Rj0ZJVY1zsUXzplVheqpvAAaEabGgh6Kgpr/Brd1uTx6nad1JdLwpmc4/N1cO5TQ/tz1zGc8x1u9PyW1N2/wt/77vvvuO/uM++657z4f327GrBklcdaM8+/7HcsMJ96ouZHU0s3b2pl/1h9FfBw16ywYxsbdLSRrtT6DubXBhURJTSpZIpOEaNVXWBufUbOxYr7hMa5DppI3V6Pf384x3v6oWnae4S1bTOPOO0npVGsYT13zSBV7n8pbNnilD3ciphST4RiLp9bq/BZvWeNJ/nwmtdK1fGcMi7dq9J64lPvccYVgh6QxfHvusHRivnPC/jzAYlwAmcrJys/CcD4fSPK/hNuYR9WugxJ2NNHNfPuucVtuIyj9CRa8hZ1IBYA7+WDxU0ois+2Gt8a5P0cJGQDu4IODaScZwrWpxqOUUBjgvkaVdCP7xdDVouLQuNFHBIlPmGscppGsNiw+8RFJIxbBMaOl6nBYNIKkovXhuDEnDNzJCYf1STXRYTCoPpIVbjasN3GHUZOiG6CrD0nzzv2P9Uh9Aymil/g3LUGgjRUGLxFR2gnHjalhbC78l3XPO1Oi0Uu4YbFxEJh5QhcrlowmWsPxY3dSFIBMBCvcGhTAc3GHSSRDwGT25+R+LM2O1upD+6Ho3AAwJwY4l6hj+YAOogdh4g+DB4leWD7gBZLvwcYfFu/J9KvlA75KY3vm9898WszdMD2X0zBnqbdh7uqYJS5a41BY4pWJcWiywI9sln4Vg4ECOP9qPEtJDM6/QVwPzY7D9VAA16cWe5KKwfUpPRgA1ovC/UIQ929uahTu38K4n26PxP30Ydyw7udRUkTh+ca23N007qSEIvC8Kf/8jxkPiUDA//xv9BJ2PBDMhv15bNq5PEBnSrn3FZEA9/uK3Puj2EPjhsL7PGbcH4PNYdTE/35V49FwwPx+lf99t8W6JEMB8/tu/vwDhynhgDn/gD8fxGF25aFxYxD5OQ5zRBiYCvDn57QbOObZqyAwBuDNlwohf23J0dNDKCpaD443fy2EfMKu89aSQeS13MWaTxhIfqf+ZXIYeS3PMOd3hpFvi12mScFfM5s73zaM/OdunCkSdoiRzrHmPweSj67tOZTWcPNfdSWVZ+JLdVD5eG5KUuXmKpRqSugaWNZ89EDWBzj3YjMRyQJJJUmJX0fPXNPrYHnXBwSzXgM3tcylIof6+PDWlta21rVvPGT9+x/tiQ8/evqVj57futfVre0trZRj64WPvgwD1vUaIa2fAW6Z0zbHs6V15wseefA3lMQ3H37kkYdfy30MzOtnwlnPBFvz/0y7/FMo62mM1XXQGG38lKx1hblaow2Y1zOFtb7MugJhdHlL+Ezu8+ReSfpGPev9Ksyg1vs1/w1XXfCvv2Tswzr2kxn74o79fQVPAcK3cPBGGPwXB4+HwUdy8KoY/DAGz83B12PwDh38SQYPlMFndfByGfxiBk/awfdm8NYZ/HuGj8Dhh2D4Ohj+FIbPhuEXYvieHP4thg+N4adj+AIZ/kaGT1PhN2X4Zhn+X4aPmeHHZvjKFf54hs+f0Veg6F1g9EcoejAYfR6KXhJFvwqjJ0bRd6Po7VH0DyF6lBR9UIheK0Q/F6Jn7H/0pTF63wgAVlA4ICowAACwgACdASrIAMgAPlkkjkUjoiEaDP4IOAWEsQQ4AMb6W1u+kf87+/ekDyX4EfRco3aJ2b5pL6no8/rv+y9gv9VP107Anmi/bn1b/yA98H9i9QD+Zf5brf/7b/xPYy/bz04P2s+Df+vf8z9v/Z1//HsAegBwjv8Q/DP9K/HX/H+BPjb99e73ra4K+tn/l9DP53+Pf5nmz+y/iX8f/9T1Avavmw/c9hXsP+t/ab2Bfdr7b/1v8f5BOoX4S/7fuA/z3+q/8j1X/4Xgi/b/+L7AP9O/u3/Q/yv5c/TN/if/LyrfXH/w9wb+ff3n/q9j393/Zn/YVz+1HupwEVj2p7GMrK+Hv7LmrIPvZZJwa/8JfjSNNg7wUKGdQOxqVCR4v9nFSUF/QHfz7dqaSlXKVuMSMK4wyRcDU25No6YDsZOhHR/TlS8r32GYcH/W+Y+99d5vem/tuE0ZlVrrWE4SUOx2xbPeMsMO8h7eZabfKcL2KG23ZvlWO/j9JKgk0BmpRdPXyErQq07IXLttX++IAvd1gK+s78oYF4nxvtXaxJN/ovwlbSg9yF8R7Ox9KXcGZxBj4kZsC5byh0MsZCGIU/rsiK4sIc1O4PyURj4suAjQSMDVL9ECSZrMIMxRl1wh7t4IfSYvBABki84ElajSeTs1SHjVCXGGYV+cuYy+M/hGkG9g46da9BooMOiNzxP3UN/bMgbtnH2bcMTYt//Z9vuqwHwBHyHHZVVpLxooJ7lY+hWJtyUlOk52NbHExVeJrvecB+72c329lC+Y0Hq4jPJ8WI6VzL9hBFWIQOyXLC7NEoPc+ol6WRNrBRus/6JfeJ212ekDxhSIRA4Ra1tKE6sh5mLrza7VfKmdEoYV6DzumUZWeBm0v4C0cgeXO61Dw8yfqzPO9GjkgoBxXZd33QXPnSWarurh11kCQ6Ap6u36o2CmH8IGIZsAC2TzG9KUhFdWDZcAHcQmdmJPnwJHiT79ox8oeXmSEU9dJBM/VNcX1wO3dU/OGEdJnZgC7Jw43tcv5Zcs3116GEknDsJVOAYnOhnscwJ4ffHdAqh1GnGoww5Yq/Lv94aQI9OxaZN6gB9A+9ajWAPi9iqQAl8SgzYGej5y5L4YljAlzJp7uRQevJ06RmaYLZFYJRk16S7SawLUi7m/MTdF52w+6ebkiZe6FvNjDW/Z9tq0an6kO8LJdpbs4l+Pvn8D/Sttt/EA50u4gfaodDWCGBjv9cOakWkzH+YaAhejN38tKbzTWrUen1/Khvf1mmv4gT3Bb2Vx2hg6uBBLuH5hgo3PRxRZcdHb/f1hnVaoYQXgpvvYOaz6hSEKujZtsUOuebQeOq5PVr7CGqnR2QLMwiRLGxCF7jaYaJZqRxxr5wiLg/RfwuUHi7AA/u56QhvJQNdmmfUW8AAE0cX5v354+RPSWBlp1xrvaZuZvq3UvLtWABCnDytof4Z/bthpMBIoMeXmQLyyQ3agucjNW8krkL7mNE8v+RSlg34YOjFeHChQCZm4RpokxD6+Et3cwdDJGLXBRYyoQ8L+HXjvHtZNaNh8k42WLUUf+/2Hm6WZ+Z4oFRBJcnf251vHrm4UmX3JhURT/JWFDEJ/JaF2LD1tEFDPuwYK3HJNnrMliDtmlAWP6sha+nMgXVlR8LV/zqmmhB3s/kXfskOxkGpGgRyY/FjiDrZmJT5orLqUR5Z9E8VEq72gqOsDwch//2ts61jTccyw7F5tK/UE4+R+tHfophKG5YVArjSuS277Q0PdXbX7hG+1+DTJrHaHvx8dLAhOn4Fs5HpSArMqW/zRtRM7N46CYod0OsYFHPSTzGo3N9TEq4SCgQB2tcnnf+JyLex1jAULn7LphXH3EMKxLEVdFRQ80TFvFY+0p3NqnvE5KdJJRHoCtyxdpObaXvWnl/YXmpBnIQufpYyGxXBmWSwPly+mB+E/GcgLNm2Qg+OHDuwjslB3zNpbCs0H6wXyLlHY7Irz1gwzzCy78EA/08uYFoOX+2bZDnKHkMUh7u/R5TBcxpnZEZ8XF1IiSWJ4uYYW9/y4tbXAIJVEyeRPuSIIXfpC5wwhSbMJ45sTiO1wV1GjxZbY+m7/Ljk15vhUPTHACAU+KZmEQiYrWguCdd06df1PNURphMUhZSFm1/vOUbONwaq0swpLc/8/Nd/KMnKWwIrW88Pye8C2C8N90fCr1A+pr68W+WJrHkHzmNn2izIfOoJQcvr05BNVU+CNHB6LE+l9eRfT2clFs3zP8MJhsWDWyjElAR1HrVKzO+hAT5AawYRvEyVxi0nsSkF+gQJ2DJM1Vbu+d8/08FR/dqLTGH1rIOKlOT6990MkIGpC82o9u4nGPOeWsZDLga73DwRzEFLWh+W38ADe+bKTxZBZNkfX4b8m092PkyDZODIQ8gld87gL/Zj1PI1d3T9F3vI9bQjDyeVFhfOBpRx2wPbrtURceDwrZ2Zgv+sm9LWXFlXb1uKKHqh9wcNvkKuiQSBNjtvRD1rVTj0rgFLckDrO8IazGfwMd10N7UaMmM0Jdbd4e3rd28RwARr6AwvdFBbb3zYjU7Wr5NhWbYTJj1rEcfuz90majFJ+q8CAOMqDwP7DKdGms3MKdWDm+vT4uiUacxO/iZABDAKeuJt5pJs7h3b/C7bQpshizW0vGT5SOG8ytrS1NsJ0Z/5vorC0/pJwRmHNuIxEbMeIMgeKCs6UuDKwb+/cUOqmJVOUmI8DP/u3plPbE3jGybNxTf/21ejgOW+lwuBRpG459xI5v0oM3Z23iuuZRXmGqtlbBC5xT0K6QTdLpY331OFokI5/NRJOfZkYhbwlcjuTFQxrFT2fJ16a+PWLFGg2Vzx8z5nSRk5XHB8nyugin7OZE/1XlHmp3CkSeTluo2kLk6tDSeR+TDXeuKRMBmETrN0M0FN6jK8MmZE+POua/c1fU5rMuq3436OECA5EDGHcZEJr00VflkYdMQLl8t1O5CUunVQ3UNJeESmobC6gAmBiSZqi/CGoF6vhOAi0i6b0iMCU5hB+LjCRtjt7sAuMaLDVMtWYR/by9QZ6qG1o4ZTSUlmjVOOsAhVUTUtZ3Hqfp5nPlR9WXb9yg7MlYM6ElwmQnUQrdwHXQT+c9djsxA8x2BvDOWftzAnzWnCj6y1Z8Kz3E0VdNa1UtT+Ll7tDtN5lP3JgG5ggmAIoaqI/GZytxfSgduaq/Cie1wtgHV/0RRD8gyZFpAKv+OfcN5s35FIyUL5t+1ct+lFyjFiXZ7A4vh2zAzv+AR6VPq+3Qeghh/yPwGV98Lc2r281JJbbM9aVJaPQb6zF+Cr/quuZ5arBNyqb24NBf84PNEQb/3ZFoLRx1cHdUsQO3SuRhczUeYfNQsw/fLCchp0idy4RmGFQeTQ1lXKvoNi7KaR/WpP3e40fn9djSn4qwn9tjx62nqQ2jHjqnzg7jN4xNgrPMCsR703wtRwMPnHAeFrkvDps8IFO/ZIYEwrx35QTfe++NEdWmgig3wqWxBm/gN7nKVTbeLoEioEP3vYMCvMdinegCMyJOsEayablu1UNNMK0LLOlnbZgzb+cEp4BDpg8B2qUYq9JjZti//A8eNmU0LulVILb2wd54lUCcCkAIGM6c4pN5IHCxRkxypG49I3qLMhI+PVjJ3W+U2NFxeTtZ7t4wWKJQxEeQkzy2JcASZFYY+kguKPz8ioTKeux4vgJoDQRZe+qr5f8Wi/uIzN0t3BCdf7quizYKkSt5tpb72Y3TWcviQ2Ot8foqqPq0sjOfsZfe0FZg+3iBcbvMQ9p09dU33NirA+u5UmHZ9DnJ734JW67ExUrl/VFQBDDJDD0ZFwKqqlnZjiAf9Glsubjvmv6JhioetTHLAiJAFAtujd2weM7zQPF48TPfMbdm9oJ3T3hVv9YNh8aVKoDktJbaAUkxMlFbHloFIXrUOmWKrG/jmdOunKTCJwZdzR3RilNsiw9Oi3MZQdubN6507P8kOesFkkiu5U3grEviAb4z9ASlqCAkw8WUNkaVSt6XbZiFIe9oFlL+rJQFaTgjga8g30SBWKo7pESEzqXJ0HvmQ5p1U5ojeSPFTNuAHL9l/HGFzYZ05TXlXPf0jM9qy02mNIiuGLeD13H5580NNQsWrluAUJ6Wj4ZDKbypUfEMmqxwePiHZ0gZ1WoIcnxE7r/2JmcuvEFy1rD//W8YAi7LDty8V/R+WdAFYuJJh8y3zmNwWg5ZuTvprqK1dkQK/EZIJVSIgzY98oHLADvyYjAY15UJ6xTAZDyJbztEAeY9rWGV6s/z+++uAL1ZZrgTmboBawvnvXyp9Cm2hFkUOBOCE6oD/R1cE+LB2D14rG42Az0fG4eE+/aXc/YwygeKKTV70elSKXeCU0rr0+FcHFNN4hRsMOdxxYFRrHhg9qrTExFjkU6dEXWNweQmLIJT6AhywuFNKHMF4fY2eG0HPtJ3x2stPI7v+jXhgYEHr0ZoNKil3wTGNFafFA/DmKbtWE5O6u2XGR1Gy5XC9gUgToCUi6NGbB5gRbR6MD9p8sGBs/jOsdy7fHDnpdxlJmcfHNTBxva//SFsm1YzewmV3JELX+VsnSongm2jshnVf2KSVkPeRcg5b45gKmp/jmMkpeGBVpx6xldY3PWFytVRQmMTNxP5snBvi8/KmdODbnkoBhvmfHTk4s0bOgWI9Dx9q8bgiv/lXsSAqDVuyazoqHPKuR5eX1IET0TaevngF9eirwOz9CN4IOx0b3AsT1zIX7SPPaX5e9bI2u8T5KQ062hUa+WIMKYtR277/Nab6DjYrSmzf3NllrM5eVVRevhSYMO3xcUR3gZ14hrcV5PbnI1vSE4N4CczACc46SSOFSh+9UooOHFS/+KG2PSX6VY612zUcn7s1s9wOdp+ZHDskvfMCYrYPtE8dUa2FMbG6kgrJgcu6cbVMulVhxqP2NFTomB6a77cP8WE6iVA0QANEOi+KutXesLeQFJ/Pnxr5pYWy3tQmhdslYtObNLe1pZY68QIToV1RssSEQsIfuzjhyG7ivf0TI3NrYDgMxlfWQPoy49fAH9DKixy6kp8TVjlfAVFbAVfYHRsvsnKW9RrvgflfkQfw4h+kRdShhGpGY8/PI3/bN6T3Gbgg0XLOPIETLcJifwIof5aOlHe50Hlfy20VECNukcQcA0ARZ9X+PO90W9jLhtjoKXPUSQ7ZR9cLXf1jmydbT8QB619m+I3BqQEDujoMJDnnH2fCB/uWN/1ly5uuU3CzCnzTvL8/Q1MrbBSaAeJA3TiDA6pXslhQtEkwnOKk2fAtq/f6xTSiT7eYCxeAlca9LbTzlm1+ZTMuCTedfGbrzDOkN14pzPF5Mer3Iyey0tM1NWWXcnbB4TnTRj9YXU9LdV13oQ1MPrdm8gFYWr1Y+Pi+85TtdnB2X+D1gFgOYGW0OWlxvfRwcBO6Gvt5r4QtfdjbfT1t1Dxgyn5rHLchsTi+F8kExsu166s7rT1X99vutIcXlIMbM6j8YTLs2kT/cWrTlvOZi0sbZFE4wc2Jf/bfVzuAnSQe/z19pgPM8KxSMLQ4uhztEgalxjZ0+d+UevuM9CqsHSMC3UbmVkk30SAlzEa+QkwE0gbFDt6hwd1wtUDUB5V3iKd174UYcCaB/Cjoa4ByjpmqLBkH9gRlf0ezZ3PAWCYW+zaIUXm2BeoaPkDsxOH1vRBqEHhf5orHkoPVvKInC3iC82rMurMAN8XPEyeQ9aAs1d5Hxnwb+yqnvBfEHcDniVXFli4vffGJOhEu7kM18cllHp0+opfiYDVnRIqy/gcHHwtdeXVpK2SdXq97mgHQzewRNfG/lOotIukNKgBYcfbSaY9oLj8M6Tssu9BYPkB7kGk0oN3ixm2glqYimwM7a7fHlb2hTAqtFmQ2rQmzy9t4U1en6A5b15e2JLTTw46b+k0TvojU7kFByQkDff4aN2RliNp4fzHnWGIaoBYUxQG1rZvUFAmOr0qzqOsbVP7Qh9Xu3qBtCR4FBcybUN8oXYieTYQ2eTndGNxleaZpC7qxQ3UkCV3rDptYIg7n3ccPjqMhkNh9kjF3zALR/MoWs6r0ORY/zJa+SooBm3Rk3IpvQLozE6Iy6on91NosjcFfDHajuGlHs2RCUBHcUjAMUMBQfLNCHLbKpxorPHwXCsj8io2VlwgTrpRcXjZzS1O9IvvQqlWP+QxS6vyzyFt2oi3lD/EtrVokmZ/gyGcjeIqwvk9eDanstNVfq2uH8pdyo8TsRRTtX/2mgHCxHnHTft16laXm9DSdLgNpdWsC65IkAA+3gccs0JgKr8obLRIlOtPKeWynd6LWGzOG1aJ5bZMbkODfEwqLk8Xxt3dWWucdKY3N6iebRbak0KRNwsVNG4szGZWPteAXOGytutWs0x0dBjtap82d1u0pE8RcSm7HNIzJFIKtFvNu47YJIQoHbLBUvDa3rB/ME4L7bTB5hz/9aqGO2sszA0NkYbAEjzFVGWUqJX54f8foj0xwrWBKbBMFwRNMvCuOHBoiSsYewGh04ANspUk51kv9wKnv9q5CL2llc2Esee8kzz1GH4Xku5+ep79jcUgUCZ1QrBCE/6+lRjOGdFkPFHI2tyGDAtpZLKadsXLFBEMtwBGjIG/mEtn4Yl6G7147Hw5G78UJmzTrzUTHGLsNcJ9ETYBMnoQWBrArntyvEGHhqGgyBPweWAA7MHTP9UTsEOkfUXJqt77c4BImGJvujsSPA2/j9FlYHUD9pspQJzD9dbQN7YGV52f1TFZe3cSutfIh6Ujmx2Xf8uBSqQvGZsu6pOHeyfZUMlU2FeYV29VWzBDwIRGjinYDlPzRcM5CDLPrrcu4XbdW1BVE++ftj8eVMnc+IW2sqGf+nUObTBmSBT0llOqtieiGyRdYbjiv/SRtySoTQ5ROfH38e0Awz+YMFy7rkOIti9hBZ6xg5eG4FSyr6fbSL1rkKbARHmwMyR8VU7hKy5yjn1FzU9MA8zAjfz3HkEfaGGzXtQU+M7jcdlAXwjsrw30bB0o96eum38VXgEmSm6HWwKgFs849wmL5HhpgqEDYX3h3Hjm2fz3iduiR2pFU4WWAzvEfpiTWYfFW/QC7MqVnr/KMgQNtaB2tkmCXazeJRnwLHxxY3I3oZdfnbZ+CHmfrlqh4dp6vuDeRp5x7uTmWkEhEcjXCVIrx7Ge21jmbk0fXHFa7VFrhQKJgSYRyQQtjHsILcqGQHtjB5bI+F6QlnL1MJSTW1irNlKHavZAyUIZr6N/b6d7amRfgepbanV0rbJUnMbhm78leP0OlUdS+qVRx3mEMkxZSs/BDylOkyRtlgbLtgtzlV9hlH/P7Nji5+kdrUYSvegx/C/1rojTaxUx4MypJpOVd6c6V8QsRqA9y1ObWsTzaNyYd8/oqpIoIZ2kNl3kk7cxUoxbGdlM/UFPfnOVK8O2sNAHr0Td2Jb8JlGVqXaVsTnsQW9ZUr0eRKPQ+a6TOBkxL/YiEPn1ogYhX/6yX6+dHk1EkD4LKQM7K2sawzZ2u098D2/6VQLP2c4ZVvDtiSFv3pDQX0a5UOfNh1u3UMrizbNMd1MPUBGfyMHYP8XFjmpQwau823KhepddueFxLXjx0WtscKYcFGe0ZJVO/oBcz81NKW7gp6a3GjNAnYctAdov9Lzr5r8fDJYlhVdSXmZnaEJhSwt6HSLdCrXbprYJ/9TQpeEfKtkQsUaE22QAvfpVaSZreLSSgDa+rQpGTBJivGvhJUsSFiNXmmmKbuu+oVY1Lc8NXbKwYBBlybVBqPCNbdYyftItFkRRjt1tmB6019rp4Zgc7VCPy9nmyFSrDmGn/QPKqrUcWcUe8w7HjFOi8ub8mzzSQHtiIlMhcVwsCCJ5eK24NPQsKhDObhKr9UmpC0Nzkwfvk7EAxYhbDkQuR5cnwCztTsr497AzEL56DjKwfhtLIfxCdXQqqIFmDNzm/9eseVCYULhxMA9P06SS7twAH6KjqAk50r34XBEJ90VOgbt6UTvuXL+A4O4cUUaTcFmQ9ix8PeMEvxRxHPGUccB4qgJY3CLuq7PrEfy1CTWMG8dxnZHo5SPb5Dl6BhZHq+4cPrbARlvfVDQtB0yF632c1q2eb3gbkRHJX3b+GuU/CKLFkQuAN6CX/dsDI/ue3qOLQWgV78cFV2ECG+knXi5UXsjZHzSlyjHfMiBH7TGM7xmS6ftvNu4avlxHbwwiXvHb2MUIjceSRVub39EzDOodwFMUt9spwwupJ0vKdikjTn33f04onP1SfCazYOOIhIs1HAQ01j/R52Z3q0sAq2Fwep9i31qvhs7grjgzwndeEmOgKoHXt6xi4xj1SiYNcugYnJw8hC/4lkQaLU7wFA+Vc7/EoT3GqluTnDrhs1dtohOm7X3K1P5LT1tuoQLn+dSGNpYHF4/fnixElqaq75xGqL5nFz1efxiN8Jg4ZhmzIfdGHLWB1Fl/lJ8AFnA7SklYoJiHpk1/H3gIB76dHM6m4aWDUxNAP/5dhK4Ck9fjxh9EVKNxMOgLGf5LKhUaE0og+3xhxqlFg6HpVSjJZ03RePFWy6Z5RpTTdsfApmRN04no1IGcf+vhwrdiwnZtx/XZAakdSpeWwPrj3620kojvRSucVRR72rTW5VohUX+UvEHwIX4NEeXntab0Qx1YgjlqrVUWMcfI2J9hpqebhwxq4tzMCMcT3ZPGcchyQiORNXdSLcptmOg5oLJkU/GTlbuv+Ugl8pa3NuRdPTE/i06s/R/vvWdpgGDWOvKAKszuvxVZx4tXLQSZkkdtcXkKOWCYMjngmlZZF80DpLJSzurDU2QzxIW4T9hoGXDmSACFpPp0qSYjQztmr9sMKdS8tmmx2HZSkfx3dpBsLxOjsr1QmZrnsk7TWZzVGStz1ZcF4NVjZg7gvpSI0Slgz00MDMt+7A43RKKPowj3Rxu39o88DqfpAsOFtTch1Nirzfa110yPSz1Kzoi5INFmOuL9pHXt7KdO2dGCbXovP3Qk6W+2GjquRcNZhbCE6w24gvPLMwWrc1KPUZtjBSce+gghBdV75EpOzTqk+hMxNzneKMFUVZF5e1Mx1vhpi1Pk4ORN+f7VmBDbmFqk75r/BNkUbvQlLCt9XyxHdU9TvStLTGGMI/MRX7pyIryYcf3h8+iiLW9ZlAxdV+TW+F3USkM92AEMCPWiWyNy3wKWSolTcNqIZiF2lLhdNqqQ016bZvgCqT0ees8djU12+b75InB/3uObJk183MrVku5RWcz0TRCtnNGIcQcVscTO1yiXFjSvqiyhpXdAusRuP/l97dQEBYnLcXKwtgoHhQZ03C8ubhhwzQv1me1ms1uV0Fd2poSRtDyRfPrjDOWNRwvs7zt3H9hESXaU2rnJ74OFL0r/XU2ktOsoxuN/s9BoqzwyRcbKr8hw8avsGlwgTEylbrq+WPaGeG7KpbOeO1zKIoejD5pKb1gej2spQpQIRvQW5vkqSKdnLlbRfS5KGo3as17hiZD5D2Tfm3ZGfdtztoRYkp8nO2SxCkri4df1AF+XoQDHGNC0zXDK4tUURJTCAqwiBhJom5qGlhCEU78yUJrZwokOWOFRQbtndEmDRIDRM8+K+0Ld3ea63rymG7mwqDOI1kyQRZRR3O7up5KW1bIt1IAg1utEkR5nP0CdmyS3sJnMe/a1+mFxYsnRkSUx2gEBDa+szJOloz5CO4jIZwBlQaVQgtDHqeQlRxNYgmzSsF6Lb3DSiTLPwi0H30rM7aHpMXI5Ago6Lye2mD8M2nmq95uVgORnfWF2FOWvA8Yb1D5sXyp6XdVpT2OcmZXFvd8NgHRYv1m842RflmnvZSyxpHXu1poBxz4MNSzEwlQLrrNM9MvAFSqnf5nrrTa4cQ4bHBW/SGGYZ7Ms2K5BoxBkX09e1ygRlwoCWViSTA3wwYrp0s+wc/EBhUfhWyowSZSOxrZSAEBhAduzVD6lMdZEkUc7H1ngFHu6QF3CxE7ybmPLi7vAZ2Jz7fB09Lx9Q7sBIntrtAKbkSwmrf5JHpH9g7Zq5zrDVtKxoeoRFccIC0UPY42GowayacSS/4ulYgqxSzmXu9C9jE4uJdpuNEhsjHQPQqvHiJQJ8Ow527Q8uXLoqN9gCuJ9Kn24B8fG70wS/R1bavKF9H8sTp8W8KOMKt+ou9uy3FQAM+OpfYMHMazAdd5Vp/c+r136KmW2DwK5q/EffxL+RQ1p6xj7N+stcuiluMKiE0MVNhb/OSLd2eiWd4ILJBbepxyGkK/mozEl6e9/20/H4cCtJNWb0LemaGyPS4g8yre0QNKDOTgQUAEfjuZ1KpZpGCW1H8x1TTrSTa9b4kyxIBJIf6sfFfzoFhi3zzMZualaRfEkrwGT4PQFMmD/8WWEAk4FlUzH/VHa7n1cSYE1bdDm+hUIRuU3fBaoBuXRWsa7SALA9uSrueKNu5WpUUzD4/AS5W3QA8dp8RquzzzHM4cX2qVS5DN3TF7Drta55YWmCm2gexXwJssKU/v03rYcTJfM/qeqCa9wbvOfozcXJdd/bGaf7sxVE8klTJ7pQWI3Ol3Wp7Bxlmloa3fzuAuUaT+UlE98+S7MqsZtOP/GmRwjvXRCdb09OJ9YM2WBK2kHEco3h7BIw1ReOlOGVkfHS1MvjuVTeyo86/wAiIl88vfGdHU7ues1zEqzjHx/Vr8gFOxNlkI8wB9eAreXDFRastlrW+lXDGPJYRf9SlhMBSn+cn3bfF0kaz2pNSAjHKZh05c/qRY/JV61rtQek4f70LH74voZ4lIl2sIyO7bCXNXSn7un1QjUAFnyqqlkMn8imyMPYzN1GSjPyId8ciaw90UXTTVpKqtVgvjqHsKwP5Dt71I6NPLxkMTk4Qz/Lc5sOMsFtq+3dpHOd0Bc31gpHBHwpRnteuGbRnpxkP0MpsnBeKq6bwleFgk6b+Qb8YIwPvN4TW7mfoBqQLe1YBebSlz0FLAa4IJNZ9ANgEWj7Sk/NtNx/0oVyPE602gLmHFf12IgnpBOUkfswVo8SPZ0mMQJ3bw3YfL6DoUumjd0kS4Hi8JyNFZ9+lyV3C2owOgTZm7L5LtCzdKpBbJg2OnOoDCefSQr+RD293G04kMVuAVva0XCagL8W0RA5mI0qNyz5i74Im945IizamyrKaBkXiaQlSmqhG4cfmSD7eC0DQnuQUNSFoBa1cUwt8rKtZlXuf3TvHQioApx8nSMvpDd9zHxDoABwu1SGy/H3xTSFNdKI+tLM107eGexg6wQpOw7ZO85l4EOb9diLZ0EQo/K2HG1mOI0mgdBgNLkIWqUucA7y0N8fjLQzxPdqepiRwBg+qvrcmhSZncJ6rWH0iIpudsPJgB7MHaWBqz5f77XxPbHv0VgxqF3MH1KwHueY0sCMjS085TJlnETy5EcYHU3bBFOB3UxSCVxMG8zd3Isnj+Cu5UTSEyqU94r5u7FY/NdSf6vQX19yBUHQa/TOLzYKb97BMI0IQfaxOSetLluNm4hVbw/lnW7217wGxoxSjjanLzlqFT99DzoUlKB62cKCjniWbH/G1qvVBm3dBBACrqPF/r1uYeuXa4mO4tL2LIizOOH2JAzyc6ihEjLHbRAvFh5LS0jgCBU5B05F0nfZXQl2ydGxSupTquiRB8MLaZ7OBlQopLZSF06U/epb5ICplM0GQ3jkfe7lWFNk35QXW8jejHkAnamGx70I5VnCmtBmYtiEv6OMDnlqgOXIIBLLzE4ruUMeEmbNiXWnXigT7V/jSrgMzxbS0tx7/5l3mT7TjUzTAlpmk59MfdJI6PUUHavec/TEa69qG5sCwNeQakwtTFEPSCa03G6pFfB/dkXQufqsWaP6dytmdSoCkK1guD1+GKiGdYha2BoOlEw6FDAaEZxXZqturrnkkrTEGtW63ml4ZTh65eXfGNCPegd+MbB+o/IgQjPmeISwsVP77R/xwAerRf+QmUZBxEr9S/auD00Jx5sX7PiXZbabVxI3EmydpYc1oJMun5XonGIMmsjkjNq/5u0eU6BWSAHCjCfRZsvmxUWDyOjfFIyaE6wdqPaG8K4YS1z/jyyJroJXG5UQmZFZ6VC2ikug0OTjm8EuPdnHau1oBjCecwc8PmGo88qEYdoyORw5+MGKC8GIVPJ2tB2BXL5aVPzhIarswJK5uLX0tgIXt7ZgQcsB65/HCgZouSdqAJU6fDzHr7GKsYq8m06JBnMsp7vwEw3dpnwpibv70JBDM9OgQ4TffM025o9AsLapu/yVL+IFQGsRWB/AF0bzn/PRjuLV/6cQKcsXChyKvNsdws3eyun5RprbLA94BDvn3ab4knVXKidCjAgEKDCnAcIlot9hX0eAjD5LzBlwZNwLxopeZXHS6QCbVSZbAp7rFoi0k6NL9BT7gZTgcHVLn+mqMGEfkdD3mOFw/jEa0XmQMhklroIwsuiEoBsGIL6SfYtnG7l87f948tDVsJASKsyuymjw7fU+rnvugT/8kVnLYABXFKzvIH791JaJLmUhmlt/2c04lDTPAsZEPrGFQvN6qxkfBqXIFbQc5MAP3ij91ePTgIVlSqGkU/2mLxPJUmmhfmvrz0MeKKE5KObs3bXT+CkviVJjHtC6M1kYLktud4YIGynJYUyUuhsoGHSNpqjeHUtKeVoxnKVfrDgw/zmWu699Cx4/zpZJcR12q1kArmjpl6dSG1NMzsHMV23CXq1DWjjgZ60CZSNV/uohEFvAAXAW2/oogHxmQ5iNLeqYysWfQW7ZGScH3diCE6UfeMa3MXFYkriirGAL5W2UXtoKdnAZ0eNAI92KGwGOgC+q8Boz+96428vnKtlOH0YeT8YpnxID7zjWBh9v7T1d3cOYwmPIkgUIPaeaxz6V2KfAgfwnJIXdcIIyknSkfZx2mktAmo+AVB6+wSRdVKCI3VoCHdfwRXt4eLkz1jHE69VhzsnFC7ZLsj4hDayQ2GDiqoujuImUxy2xrz/Fc3HJk0rDUWD06XjlYPEgB32/xf4bj/mGCIgLxPHr1aBdErwpb6/MOxtWC64uVsBRL3kwAj4lBNWv0p0jLB0IW6Y5L2L4r3w74xYb9Cz8QARip0MlRNrDK9oBPK1iX3b2psrc/RG/KRgcx2cp8/WrCF8zYu/A9hwTxTIMCEbkP34mARybPodaGN2aHg8bVsq97bY1iRRErO5oHW9wEYh6QA9eK5WjccQK+DRN44E23mybIeAjT90uuEWFyhY/xP0Ij8pwch306Uw/RZPMuiGIexkBLqf+kjeY0uDqMSJyG/GFAulbQSAzaXwiSNAoB3K2v5KzlQEUIMS+XTDO6M/JBKnWLaGVE1z44aOc0aUHFvMjoAaQSSeNIHGiHwjXTdOtUeqwceqS+07wRB3jnX0B0A4FUvuOBJnVtef71oK8xscMGEOFq85tgPzpvSHmS0QuZWrIB74+SyioV72wPtOX+FJhpy+G5AzwxDIJjZv4XY8fsMNpaznpFnobTKa3f6cMq7k+wvv//y3Ebhd2pYG9vEo7I3slIiXRm3F+WwIQJwdTr90I/+2Wz0Zv2gUlVw2vh+ZeaY6rLIKEjEtlqTuBrD8grFYob1JI4KiHpLqlRgPIUBNjn/kHa4D7fcb1/9WCS1mqTpR9cPyb5G5m8LsdShsCRYqK79Hhh/GqMf5mXdEiUFpVy7Bfpcrv291RhwvEnwZb8KgKW9Ls/vYQ5G6y9VJhMEpzBA7zWKbpx7op2LJB95/fGTYv9flsGAn5F9jqXBUdkN+XOgeG3u2iY3D0VfcAxAKPHX6/xDGNR6Bh1ecEK7KJPZFe1IBF88U/sHclM9Bo7d+Bgq+MoYIosZk4thQwTa0nW1ueLhczBkoQ7OmaaDANTRw7fEa1BgX97UTqsPiXg++N94i+z6AqF98PB5MSvtaa+ejvgf/M6uNnWZMC6ACQjewSREJYQjIY9N68YueBPyJ+Vl/H0oPz+N0YLhKNN0MYuGRweif7afVWB01goeceJLBNW2WkMMfa7SZFwva9jeYHZTSAkHjcV4SSwDE6c8wrPJ5vGf6Es9kAa3CYJL2XJX7hzQBgLKVutPhmaNKdDQ/Hp68aZt6LGNpCx2/82OGCMeMJ4WZnUcZHi1AJQv8i6sWI1kwvEThyScrh3FSY0HQw54uFhk4uoTwn51r7vo3wG40n7tuujfKguwGqxVVlxH/yGNS4/lxp7IG2SN2D1M5ghe1Cj48AMtFuJmJp9o4chbrzZYiip8KMpKsnFd+4dICEJXkD/xiQbJnCmGLgKKZFBzDmuTeedCvYgK2hyI9eWJPrJO8DvHdB/q8SFGwU1sO2loehpznx2NpcCQ1fZeAUZSjjjNOsQFwptkZRYGyyAZoGv5iLgaXtQf6tcZ/JA9jyzgpgZfUeNJLvdR+MdUkML6Q50rTYAwOoyDgi4TbG2f+2TdNIQi8+wpvnL+8D3RZBp7miP937+FoGZTgjEccZofzO1eIIE6KS37KmDaeyngIAOn2p30UxhOr+uh+TY6LE0p/mZ7rfynT+tkDU6ap2rg1YVpRxWmtZSkxYfpWIhAFVhQsJWgm8hSgYVfGT+qoadamSbp6rvqyvXTo2WFYVu8ZFYAfvzF6d34gmOgpcMEL/q6fhnzZPKGOWzpsFTAxw0TMXKPTbtADb7CO+GujlbWb7ZCtdl5XL5s0Ls/pWRdF7QmO227f/62SKvSWrKKZcHTfz5m08Uam+rw3kQWB2QoWGmdx5/4MT3Nrbro4K8pnKyzTnwObTbY/n2XSt3jsLmM2DvI/KnMzaVTja6mymqrSeXCaTxy9AbwstFwHVGWDd64jWWoQdmONfpp44GgiCzMBswtK5iCUxz8/ei2cC8fwbPYzcSbf/WDNisD0dbG+NXA2kzRz3qivffHIAU4j1Oz5YdaFAAAANQrKrq8BDrNe/rwQrB1ij2wczVmg4s2AJReWVMW1kvjXD6vQY35KCXkh0QJRoHfc2jIuzqe62d+JXMxdC+8RYrpeEVBWKLfnkVm0jCSu9nWGKJKnZJO/CBWc+Z9IE8k0g8jNdv7jBbjaWp+6hmTt7kmPuNRtlWt6D0WwQUvM63GbEpmbV/wS8Gt5vDVKg2wlb+vdt+KlEvPtWa0so1paFI3GIc0fO7vmsvlb2BbnH+GPtVz4saamMsLxPl7iBScn5urKPqD14/FL/v28IQ5/wJQtHMEey/kK/+dfcqfZIR60cYe66NTDw6+6mxfSc0osPH1hpk+CTAXVvk8dA4KagVr30eaeatANDYWkvnnKj1GrynBsl038fKx1nJ/42N6b5Yzp3aLMNZJeOft8pF3kgx3T0SSVugdQfGtPgfpsn95VMA57jVvL2k+GwCNC8hogZkYLyCqHXRAaIjAX/ngv6HgtZP2RIcLObhCLRTaKkk7SSXXs4EN+tozVFrI1ZShv3YNNYbSYF9Vnad2yrd3/A1JT9RD2A4tQ1ONI9uR1TiEYjEXDwX8ku9/dB7JwwGvp13YtaAIks2HXmpw1R0lvkITigy7ykvmsIvsJFlu3YH1pGl+6V7F614pzl/UYUHbaZZzTZRKm5e1tGdURHHPxI85MrYR1WhD0YBDAfvsvBT+eKVckHAfefdzb/+xRFMDonljMfh/XMVpvDe0HMTLW4ulb9PF5T6Q9t719/BLlatJKsluDa0mTwPLLINSVbnzYqI22LYs9+AYDPLH3NHfXWiF+99xCMa0TKDo9r2Ms9o+7gYYNu7spBbKlwlDp7Dlt4tekXp1nWr14991IYMpSpgqAoioeaFXjaHFxWTbj1c961uv7WfZedkf3jV0GAZTpBnAxQONzWlKbHIiYSf8w2Z9bDdlCugSnaxS/qvcO/daxqRTUwhax3q6UBK+UWNvobxF0YX+RTQPf7+dW4iHiv42B46/M2t7e2tAfsE4kWIytSQgAAADjwbFVkuvlJqavAsALMvx1CphW/8jHZQbrBSgo0Vab6YDEmJXPlq1ZhWKDJPuHhqDBmlCm4PRv7XOHZd0n8arYjCPKjX0iFFwZyYgyeRmhK5O/Sf4/6fWhnx+h8G07vX+3qFw5of2vEqkZsGdGhOR+LDxbd1a0NsIzGX4S9dxpJ2VA1wvBGWDX0rib23nObpPRNjMGbCmdw/jO9mavt+02NAf8AmwAT2O2as/SFQyyrtRFMaLnsZ+3qJs2/Ov/Jz3Y+CwAsCk0/RlWMnwSrm+ols7WMfpmB2Vf03KL41qn/eCKMapEMCrWhyA9wmN2nn2a3CE6MgAFxTjDuCyVgCAJoDIe4Cysw8NLQOhVWdeUZu1R2X8a/i2O35j9U/QhRvi0X+m4mGq3GdZdavdOaOvh+OP77A9RQMX5W1IQAMatl6RhTtnayPv31lNn+hJh5XE9lsk4aDLyybv+X8/Upeen8BiYsyh2PUk7LfgdgCSPJTH/pj/JIhg/bI5qkKufoHTIxiRFEnE8QAMU46Cfd7c4H91yptpbWrFaHeKhLxNhvi+n+mgQ6v5VzKT8CQRejioeAAAAAA=" alt="西汉五铢钱正面" draggable="false" style="width:100%;height:100%;display:block;border-radius:50%;user-select:none;-webkit-user-drag:none;">`;
+
+  const COIN_BACK_IMG = `<img src="data:image/webp;base64,UklGRmgwAABXRUJQVlA4WAoAAAAQAAAAxwAAxwAAQUxQSJcIAAABDLVt2zDS/3c7mdoYERNAWb7T2JPJXTe06P8zZEf/qurbySLGjW1dJFm/2bZt27a9e3PWtm3b9u59W+NGJ7fwO6e6e+5M/6srrxEBQZLcuM0uIIDgEcqJdYJ5ANvYtqKkrP13RwauNWBkxngMI4KN2zaSMtWeP4ikmkKjECpRVIMyDanUWlJIJdWgn5oQFDEKmRQ+pF6j1tz2sHM6Hnjxva9aP+/77O2r9158oOOcw7Zdc1SvwkebyDhVFerkiPUOv+6lzsVogIs7X7ru8PVGyMJkoxMhz7T9gAWfdiFPq7U2xtr5OtYa46dikWfXpwsOaE/JMyIBqchz4t63/qSRUWtjnavfOmeNLkzwp1v3npj7nsYgILL+YpVT314ET6N77NtQV23guejtU1cRWXdR8faSiNrO/EQX6lAyC1X6kzPbcvtQ3fZKEA3f//VlAGrWMVT5fste3394bkeq6RHRmh1/147wBv7uWJOIlKiil277ogFMMcIdyPbgxW3TzKma12f/TwGYQiSIgPHtPt2/T6WczDvkO8DmvZAcC3x3SOZU5tjYa99vsrERILOhv9m3F0lZjV5bvF/0QnXe36ICnbzX8ljRC9l5rMV3Cjw64KKlcDkvaMdh6UUDfDDk6JZf+ygqQAN8vWWwQZHQ0BsB7VAJOg3cODTMqz1JtNWPsBaVobX4cSsiGRwS6nO5j6JS1MDlfSgJ7qfNeK+u40oFfuZ7M0iJsJrt2dXjmJUZsmtP3yogTS+u8/BYkQPmxWkwktCQ57O/rYrSWTw/hJJAdMYX0KgwNb6YEYQo2ujPTKstf25EKoCT7q7dtceo6hDdu3KfioWig+s8zFfwwH8wKcGrx/Q4foWHP8YLZ+0JOY2EnOAr+fREGK+REIMTvXDpMTmNiBzDJAkdnNOoyMGUsOhuLusRFbFuNwZRtH53prGR7vVLPxFLmvY3LKJDi7+nkSxXRfOXmcZIvmwWZYqQTS/BIEo0eKlJijJHuAQakaLGJSUOoGiPvB8rdw9SpenUxc7GC9YtnlqSCNnng8zGzHzQR4py7JXFRvFqcyWpUnQz6zVyYjcrQYRs/hk2drD4uVmKxu2t+VjsQreSalg3twYRpLGbNyhC9v8uH4tf6Lv+UjRmL8zHYhi6sCEjadYS6+IIZ5fMItkInoZBJGnwdANQtFmm8ZT6T15C9v4ENp6w+KS3FPXavTMbU7N3nUaIlb93Nqaw7vuVhajPHpTZuJqDSNVnf8xsXM2PdZmE9s1sbM2+lNSx6Z17MhNZgy97izrqt800vrJtz9WCXsvK8S2+Rj0ZJVY1zsUXzplVheqpvAAaEabGgh6Kgpr/Brd1uTx6nad1JdLwpmc4/N1cO5TQ/tz1zGc8x1u9PyW1N2/wt/77vvvuO/uM++657z4f327GrBklcdaM8+/7HcsMJ96ouZHU0s3b2pl/1h9FfBw16ywYxsbdLSRrtT6DubXBhURJTSpZIpOEaNVXWBufUbOxYr7hMa5DppI3V6Pf384x3v6oWnae4S1bTOPOO0npVGsYT13zSBV7n8pbNnilD3ciphST4RiLp9bq/BZvWeNJ/nwmtdK1fGcMi7dq9J64lPvccYVgh6QxfHvusHRivnPC/jzAYlwAmcrJys/CcD4fSPK/hNuYR9WugxJ2NNHNfPuucVtuIyj9CRa8hZ1IBYA7+WDxU0ois+2Gt8a5P0cJGQDu4IODaScZwrWpxqOUUBjgvkaVdCP7xdDVouLQuNFHBIlPmGscppGsNiw+8RFJIxbBMaOl6nBYNIKkovXhuDEnDNzJCYf1STXRYTCoPpIVbjasN3GHUZOiG6CrD0nzzv2P9Uh9Aymil/g3LUGgjRUGLxFR2gnHjalhbC78l3XPO1Oi0Uu4YbFxEJh5QhcrlowmWsPxY3dSFIBMBCvcGhTAc3GHSSRDwGT25+R+LM2O1upD+6Ho3AAwJwY4l6hj+YAOogdh4g+DB4leWD7gBZLvwcYfFu/J9KvlA75KY3vm9898WszdMD2X0zBnqbdh7uqYJS5a41BY4pWJcWiywI9sln4Vg4ECOP9qPEtJDM6/QVwPzY7D9VAA16cWe5KKwfUpPRgA1ovC/UIQ929uahTu38K4n26PxP30Ydyw7udRUkTh+ca23N007qSEIvC8Kf/8jxkPiUDA//xv9BJ2PBDMhv15bNq5PEBnSrn3FZEA9/uK3Puj2EPjhsL7PGbcH4PNYdTE/35V49FwwPx+lf99t8W6JEMB8/tu/vwDhynhgDn/gD8fxGF25aFxYxD5OQ5zRBiYCvDn57QbOObZqyAwBuDNlwohf23J0dNDKCpaD443fy2EfMKu89aSQeS13MWaTxhIfqf+ZXIYeS3PMOd3hpFvi12mScFfM5s73zaM/OdunCkSdoiRzrHmPweSj67tOZTWcPNfdSWVZ+JLdVD5eG5KUuXmKpRqSugaWNZ89EDWBzj3YjMRyQJJJUmJX0fPXNPrYHnXBwSzXgM3tcylIof6+PDWlta21rVvPGT9+x/tiQ8/evqVj57futfVre0trZRj64WPvgwD1vUaIa2fAW6Z0zbHs6V15wseefA3lMQ3H37kkYdfy30MzOtnwlnPBFvz/0y7/FMo62mM1XXQGG38lKx1hblaow2Y1zOFtb7MugJhdHlL+Ezu8+ReSfpGPev9Ksyg1vs1/w1XXfCvv2Tswzr2kxn74o79fQVPAcK3cPBGGPwXB4+HwUdy8KoY/DAGz83B12PwDh38SQYPlMFndfByGfxiBk/awfdm8NYZ/HuGj8Dhh2D4Ohj+FIbPhuEXYvieHP4thg+N4adj+AIZ/kaGT1PhN2X4Zhn+X4aPmeHHZvjKFf54hs+f0Veg6F1g9EcoejAYfR6KXhJFvwqjJ0bRd6Po7VH0DyF6lBR9UIheK0Q/F6Jn7H/0pTF63wgAVlA4IKonAACQfgCdASrIAMgAPmEmj0UkIiEYDD4wQAYEsQdaXQAP4AMxEK0yn6XnU3D/eeU7uA6385npbzff9L1geYt+rHUK80n7g+sN6Z/7p6gH8y/zPrWern/cv+Z7Cv7S+nF+5nwZ/2f/qfuZ7OP//9gD0AOFY/m34ifq75Q/6v6u/Vfx4fNvdX2Lcc/X1qX94eNXfP8iNQX2t5zr9jrD+R6BHvN9//7PiSalniP2A/1i9JP+p4UH4j/kfsz8AP9L/u//Y/0/99/af6Z/8z/5f8Dz1/Xn/y9wb+gf3X/sf47tfei1+vzkf+KfvBujkFtE7xSq5XW5I3jf0VN+hR1f0j9zWUIsZIeONa3TWVd/FH8btTMAJkKMS9nL0qm0kco/Ch464NdyqN9BgVWjMZYXtOPpcf8EKzyJwLbqIkP/qKOrMd2o+hBU/LLo6lDucmxP3fONysNwg3jtqT0cm+JFx3J897uDF8rwf9PQIhSc37YAOaO1w+vq9epLypfdjr4m/RmbJ9LlfBWKNqoAK7IazZDx557K/wA9pCRXwp/SNCn8U7QHyyR0TSAbZLjQ9mfZIh43VxZJkqe/HGY9m4TTQmlApDwuCnp+18jY++66To8nnLux6hoSRecoYsrXQkU6ffhmd1SjQ8BL3xVyDTtGXJFobBd3hfxYn1psks9BJMdYbMlRxz+r2JEnH9V1oJg//s6gTkpITbZAeY7vSbb34G+WNmvlHgvusStujmv/qfeuWKBj5OsXclcwqBl0xm4fgxiyU+hxUxFUW1YB81z8lajUadshLAoTrzHtrr+atMZc7Udeeny1E1mB4DT8iXQRY7K7t7MXgmzDH4we+er5Ur4Pn81nrS2gZFmkT14umsIWZ3jDE88iKMlaCG51PoBCpaQk3yV1D4D2p+WagqdtvXSLEWtCF5C7LD39Gck+h2zi0gUMGRkUc69NPIvU7eETp1aBGGYb6sdatmK6akQfBMvSMdfEU1eBJ3pgWoOX0cTCOM1TdyTu0Pkpu4bwu7yeysbEaBlWmaG+5AiLVCDHbaQKZvIq1Z/4GVQIovQlSnlwB8mJsY+YOXLF6HqTL/j+vpi84f0El0cQrcKuvMVIM3Ul55uLQ0Sm3q4b/Q7Z9jlnkY3zLYweo6/RK107ewE0Y0owSi8DML1IH6LOmbtSzn50rswbAh5vQQ2SYtM8qW1GdYf/SXC+7w9NTAIPaXXDw4ZxpCieZNT1NbBXKQ1zUchsXjP3sxCVbBCxjNE2Xf5PkzkisCUti7krUVPHlB+i32/9Rog+lTsWa7hqAtTf9Mq4653fUzvikzrAA0mtcikMrTrfNTCmN+emaMvGbtBajTRKRWjh3b6B7bOUpc995T0AAP59BhJ/JQPhshXZRG30i2M3/VO+TfyCbLGmvbGmKbR3qBFA45zjkKlb0+wh1i55Uj1qSDXsotuc0a5WhqAuI7mQdo1b5jB+h/f+RXEDfu/NS05tx7cVFbu3h5NDrCq9lAIGNks7wRiWIIc0Yf9jSxg2Cot6m6JgBnKH0shnPHb9ssxZobVANETx6pVIFcT1bkl0wU6kcmGOLtLMhopu4yWvcf1aCEcrnEiztWF+JEfQPFEyhkE3Dw+/IVY6xqIfZkpANvLWgh/P4YE+3U6U93DZA+dkDW5NFqIcC+nkF4O866nDr8wGlYy4dlZcI11LDRpsezEXeHDJhu/WOMr0ZC+u0bF33S9V26fRM2B2OlZH9dVISQjkRHTmoSJ8fRB9klbJtrDz2nqz1+jox/LsbuyBmw03mA0r14JnX+MBRSablD2m3B9NBUdz+v+/Je3lpb87qOiD9era7J1xlwQPBQksmkvyIzMyd5sdh4cBggEfaAy+CrcMpgrgxe5MkFAfDdONcB89JezUNN48b1JAI1Svpm8kTeya8tNXR8YVsiCGDHzw6dPYETR1NG8hX4BZQ/+ztxjCtPec7HG0gDkYZBcWt6VNQCrH2WmdUWHHSNjXh0CKGFNCT6QJiCw8plohEcWDTxOYdFimhxDkicGOwOcN6X4NeX+Ms122eNL+KGQHKtz+8WC8CyN6vSjnKeDi/uG1KQ9gL5Q/1NO9+OgdrohFHHn+EbmObHxi2cxFIErXH2I9wT3e06vQyzTZj3L/7Y7NkWbCkm//J/4MS5HEdNKoZU0d3PT9zxP1zIlJZ3qmW4J05ey+LIcUEmHYKKAmfPAcndKtlGjSLWzR+Er95gcF3GnRcx7H/1rJ9B/Wx7EdJnHXj61SqcqQtT2LSI9c8WxwNIhfbqPLQo6IdfPDpXOON4K4JrpYEAFzNxfYfFbXnmD8fh/jtFIL0Kru1J24Deb+vMrnY8WRzWF5V9f49U/rWS5tIG/xr1qoBnS6uPyB2G0cmx1O8g7hHb6Z4xeWRRAf2b+5Un45R+vJEJSrFCqCbXoC5KTjHKjbAi0QiQ8WLUq166jI9qNYp+BLXjELYRBtn+UT++mgMr4leZut8aRazfRzMsL+SNnpsP5ORIZMb6wsczAEwe3TqG2l+cvtYqh0MOocI8TgwXAfZAijl0BL/Wr+EjSeqRefUz1Qt2dnpJIt+KDNe/fsDfL/hjpVuT4ftyWM9LC1y2oYrpxmFf3+sp694QPdZbpcdqtI0xLxUPLwYtSAv/2QpG8W8lrhW5QNIQPZ0T9cqe10SmYlVvBImeAE2O447HSDZH35pF2xCMDOw7U/0gxjNF7a1BRFyGzkWHtKyQ3Q4CvTWiR6qlMFPfnr8YEHT8F7t8br3+raJTNfRRx7isMHV3Olgym86Q0KU6c4s5Zc+UoctLHOSeg1/ZtLQemxdUjaDP8sCTnDJA4Njn4sdRPIgCRU3swwOt9FUaHFbBIy8Nke/fAOC5+bVj19hIYVLFiiwwqywCJalD34amT2BO2qf9/J8TSHpMV2L2OHp36gXq9Bn9oJNLWl49yaErAdso/9ISrayykqL2U+nJB4BEHrBzhcYqPzWFBBASWi/xZQgqp5k1Ht/UnkdcFOBBwpnG6TUdHk0QPFl/MjmLJ5l5Y0ok3bzjpLIlm6zFqscaDEdphmaCfAGIwj44qNI+I9jGcUBCGxIeMgWzkICbmd/XFM++RJ9w2BmCGHwFALeo2naYIn3ofHEAtzAlQz+LLWo215/+lFmgVMHChX5eQ2ieXMkxOUQG6ir4TMeuTY5+hrNx6vuH0oLm7s3WpOeT+BaOTqx9QQ0MwcUI30PY7/Z37lMtsEq88+duTDiwLU/jP9h/AF1qCPZ98I11RVB9IS8MJ/LlIUjw8y7L6OX78AnS+4BYiMY4ClWl9bGr19+MOUpWp8J0Q0z+Vya47cDW9ejgYXzAucDDLXt9VVPLbfbmHJ6GkibzXUw1kdIFVKtQ9jzYahV182xiiFvGrJziV8roIIv5tdZHtaJnSl/Wz5QCuxgpLj69b6vX0hG/1u77zn9OU1i/K44519jbk6j/2jGJG/8GGbpcI+5+p0QTnFBJWnMrSQ2fAD8DeemKWBBegRG0PGWKHZKkTwtu3XIEknU1jo907XrsivInvvMQ8M7HORcXSR78eisSXyjiBxSk7OChvWwt0wysn8F+JUUOoHYN6fbG9VFHbd59jSkOT/ovAKWdD39BtxpDPd43JuZbcqqJOtt6q5s3uIYDk06ExunYOrxUEQzy78WT/Z+UIBiBA7fVv328zKO3OxPXxt5Q6YV3lR4OP71XxkyV7HGszETHwbZJfGTsfODkCd+IWpkjA/VFQM99EoEeomFDGLy401VS82rcGx/r56SjtmP7dnpAGW0Z3KZ+KXXmWBAbsaaSz90TfKmwF2RywtRMJ8S3vPkYcMsEBjC32kxAl+akW+ujHJS/fS3XXwYUVGDe207VniE1GW4vkmQm0o9o8LZ8Cl4k5T/uChot3BRFTS7hjnjEQfy6cHYutQXsva+aT4oed7tqhfY7vicNlTjiTRX1helZj9kjOTeH8f/sj0z2AzxV4NqRjqd7ISbYvqp3YmwqkCB45CedjiGoRgM9bEtIUFcRUNPHqfvi0chVsgM2MyfsEn050mhZDwFzh2ZbJCTAdtTzPdMP2tCpa24hcrp164c1xmV88zbFcVSDvmy8f9AV9E24heSs3rhaAQoBiFhq35ekC2m9EHK/MABuBNjtvVfrPbhlkQlTjNF8LfKXSe5ImoLeBwQTeDPqQqQvha2Mw71T7vQpopt9rjoVWX9VXIwpGGd9n9tXbznve2SB9N7WqK7D3dV7L/gz5pz1+VUGWtwLGfhRX2Ys2MxvFUBF8lwz1BLKF7a39q1/t9Ncz/fYnV8Q+C4OYmGn/USLT17aylP7VjF3gX87PNhA7XUDmL+Bzga7WaDplvm/Nv59ZQWbfoyw9lIevTKq6M+4LrxMpyaEtJwzVFzmWWWMpV1KwiE+G5yzW/mTdgQi8jTsX+/qCbPqFsOTgM7eVfXhEutMptoDZ4TW+JqLgSeMs5VCh/mydPPOi/KbbmLfHkbZtIHR8Eeea8+yyGmA6jFWCvGMN+Ve2WzE65tOfC5Fjav/+zAHqf2Scg/UDEy0yA6xehgyLU073yZ15J3666rXSVNwINLIZvKAdlynq1tjV+6jJ5hTsRqlAgWgInvfKLCEou7Vq6Wrooout25/8bz18rdWXapVoi7YZp7r2qs4kgASifA228m6JpptehXWj04Sq5bXpht4iN1MiBrIzuvIpNcMMFt7S4CT6P14kQ3AYfcKWVKZS6iA5zMGylH0NFArKlHpeGtzbZRsTt3jPBy4Q5sCHDhKp7ltNxT9+oTFSHm6H86Jofm3kOYW41MzNRwPMhKjEI5JC0MhbuxRD8F/vHijBHCVFBxrn6uweLonTiosp5ipUutc9tpAhpHj0aT+jfTt2d2hU4znDBx2J5Zjt7/9SOsQ0QsxCppzPRMflPAMTbnSJCF5UeYHySt1TbKz126a3FY8yIHBE2wc2bq/sUk/yknhuNYVhGYRuFuXf9O1FBMQUTlwXYXss5sWHm+pBEncYyLBtXZXEFefAUEPQ3tuCv+uTxzxKcqc5uVnQWzpFEglc/IwhuxMcHBDHjIOEbyhIWKNLN05ljYmdMI3E7pb1HHp+Qu/bktarTVDI4GHRUqfqkqkI6SdsRFtbxx0J9MF6nFICM/tYKRbHVIfK58CMmyr9Lt88rqJwhIOJEbfFdr43SeaNkL7lobqfESqbAmS0W+4m4eycWtyG4TH/ia54i2yU6P3BPHQcQ3jZ/LkeoU86k8CtU71fU94Z5qC4N2Oee9HZ9oevpkGv5ksanlMQhoRUnCotMT2mEJ+pnHsWwzYqwnGrb0mBsQ9AE97iR1t5o3seiJBolXvAgrU6a6ZgH1PURyWuYq/h0GD9RJZ4KxAuO1HZfWaY3mQjwgZaa7ReJ9JoPVW9lMJriu+3NBNQGP4MUNGHNTH8fPHRM5NLXY/dkfq6m+5G4gKq8IZqVK53zrOKvfkmHZYWk9fqf0dA5Q7IjdHl83vYBUQZ0FK/sI1NDHiTBK5GbF3n1JUvyCmWvt+b6TfUQbgE3fMfbHnrAK8oEZbkTQ1zvh8JaU0txrd9VguumuE+rEUGXD+nd8PBjFlQw3SvWkDbX2L8By7dVYNfJAKGxlR4zdElq6L46n9AvqOL7O4b6FeWR3FCKJKkEGIJWR6vFPnLNDdS8L4Sf85lNaFU9tTeXLqQaq4xBjyYAVuNdD94NdZ1wpIS3LAOJKMk7qfUOc00qUUqz1E8lqm1Uof0nHqXeNdR5AKKtyfl0V+Kl2C3AbWE7J6zGeJQ8FuV34TPYFHhdPMuse1KWek8HsGHAhSiJEgQWNJdoDVFbGAmdNz8HvEoXcSdB4ebgB1hcWzQmt8ZryXWgEaoBHRZQ/H7ahsNleALedNl4xXG9BQBtZTxfADy9vVweQDYhgwFsi04l4htxtoOY9t50K2uXaqtmBsXJkj/vcqLmwDRhZz9d+qNIasoTjzsHfYtg/4exHeF2iiBCBiwJbudncvFcBduo+fK0W+2XmgWJU9/yjGVz+JrcbjxS8Ao47wrPq+u/tMEg+QsGJoMT+zTiK5efviXQQACDTLff5i+88//Xowk996uMfMPPQrCpLb0KjhnnlLODxaArhAHsJ0zvh3JEGXAOLpEvkDRV2thIslCMO6JxK1z8DxpjLT6cVCEmo0qBZgAYKVpLcuBFQkYfyr/0S08zIr9Rf4xtSgiadalzb9Q1z4OucKR0VwvBkFOdAT7hhA07KrEiMhiricuHRgAgFQClpiSIVXHwx+SGyRYZpAhKir+0pooKjUq4ixVN5jpUI9YJNb5tqo6RpnuibhvkRqdnF274XpEzK/RD7ERyCv1q9o7zRwg3h34w92wUeNMWFeHsW7GA8GoKfZd35TAvPW3NEnFcQGkyq6PpVUh6Wj7qLOjxLTZKuPo7B+9UXTVeTcI5KqesHh18VD00fqKrLjbaDdSeVHz+mQOrPVlZZl31s2daSfeN/L4gLgQDgUerrWdHi4myCOUo7bxqTY78D4lZfmh0FEpZmoA0+jQjXOCDhHAS2Zv+mZtcbZy3L7nNxbaC+SKbrWXw9JPGHdj6g95x8Zv3Ax1Nft9SauJWAU8sxQepPZPcz3DDA1Pjw0u+FrkfNrrrSewi6/zXia285ZUEUBLFPCI1t7lCvSe0HQMMNX7O8XcJH5mqQnu9jxh0gOVdHoKZMiL0ghB/5gDYC+i5y83XFEURx2y2/e9Q0zRIQqu2OF7pPLtvgk7ETetHl0XhZmQVKBbQxpvCZtj/qBri4s8D1TMdUl01Rae7Jvg+kg5eLqGJOzJBOwEHFFgD35Xzz6YlaRACHYfzY7I0fHCjA08ifGg1UA/ZDEeFF/cuspALBXNCjbJ7heSYlqVukPY0qhAMDBP+P8fX87PZBW+08ALLp8OZ7PPTCIycfe63WgGD33PHkb9+jEL30DkSeCW1htD1ohEPMeG6loGhe8SV9tU9RENO6ndCLdboSfD2NfkHKoRh/KsyWiP+GHn3KeLPW1hFmmCwi9bi3n8OrnKjfsy57mLeGCXgBbb63SHfvOE3DSoHw/G/UzH16YSRq1fjIvrK/+o3slH2dDxa/z3GXTGznu/eCiQAkPkPYs9LXn8QiC4Nh0H+E9WgpwhERzgY8MuMWkRMPVPB0UJld3L0VQWsd42puR38KaUwLZswk/Vvx9Nyvgbcs37s3w3JTgR2w1w7CiSarMByX1rJOr+SQNvfVPUitaq+61FNWm/b2YMte4g2jrlgfTFF6bcZkMF4UAMmrA4W2PHZ2g2XeJeHPYSx5ZWLhOMzS1GQRSaAuaa4a433ANLKhg7ho9gddmC6CdygOZtrsKUI86jieqPAknWDk1p0t4bCTLOaM6CAT8st2BqsEyIWibiX7Hb5WsWxebUxz7lMOGPT+pyHVuXExkHkWx3YHZyNh9TaxnT9qcRYHcUzYx72pGilat/mLsIKLBvU9ko4WStjhqobt+PKS/k1/lqYt1zOqd3kkBpZqf22iNLe5HgWR9x/P5J/fBFfSU3T9gRjW8zGz2InCj4/UJkLiVLdcz55xfa371XMtqxJa1dCvtOH6UjpFbw644fjS8XK0tAJo3A/kvjGb5YJnYLAZPju5pdUMQKfzQ0garmH9cjHwapcoVf0peW8R8MYFKMosKDw0L/MuJfAnC+etT3GxsbpZtDCtgUgGMdB/IsB+oTnuRAWaGWRpmptpGaOBzPqQFzzDFtX65VjGqgo2058ksaNeZFKZdk9TTKAk3USmN7MZZpJY5yEbCsyX58/+7FuOSSnZkuMa4dzDhFPTdBFjs9syShqQTCTwshtEftKwp4lbpLF3VAlEROvgi4ux1Xd2p+RHhZ87unoy7J5pmcRw/YkzmMX4OvyCLv3TZQhhnSIQTOY7yzem6jaAS+3wwRxUnpTjB0iEAd0QFlBVIeGsHjyR9TJU5FFpMM0lz3IpMGm3lhXNLHwzojwXf/vVzZPaZrqm/98woBOFMUnxeNn/d6NQ2DH43O5+wr8E9j6DQG0gWzZh08wjaPU5iZ9j+DpWs7Q3u+HsecmLXVIOI1IZcp5xMHh/QOOQwMfMUZkuwOUCl5NiyNlQGYe0vzcpM3MAOUt3qd0MsZhRqZjlxd2edkDfW6BAK9NuZKQqlA1bDKdlJYHe+bocgg1bWzRb31lrMu2LUzoT6tEz6D3WkboWtZhkSRt1CYYmdTl2VIIDxV4OiRlHcOKibf4/HzPDoy/75ALRtCU6gGg2GoyCiArLWdBM752wRhWvgY/CE4CgJNE6jyARYZ9WAPNBhfh2vnhuCVeg7NkzYg3hp2HLXYiLW1tFy2jdaNoPL5Kbgf0Bf926vgRilKCG7ipWPH4mxDDy38hcnWxKbogwkzANCWOWHb/BHmzaeo0cMqVDJJzWXWyd9N2vdxJccZft7xTqc2W7VpFClE9cLpHu6YUTszgfe8MC+BvsmGvAK6GcubvPZgMNQDLyv5fMar12am2zTc0l3z+muKsOkixuhXJq040v42RDOLz6zpC70onTPPz5azOJtun024C2A5hUq71hq2AD19RkRIFFPQ7s9rjOp/rHk4+iC62kVSrqBizMIDH1ZoRrzKu3YQeRbwTYng6H5m+Gn1rsADOCgj2k/Zwooy0DkwCZE/TA+yPbKnGpnTePdzGzQC1VEARDgYBrJ6RQyNWS4JFAL5UBwvVlA1TVqsu2O0huyXnAgcfxA+9fOndhG1kbRanPil6+68JLW5AsPIFJBYeueItqdw+YnRRbyh9dZcyu6zw+jBWelx/BRWK0MQCvErRX9QROsqhi19QwFQ1p68Nz2NLIVG3iIMdFUPuH9LslJm06+Fapy4pHrbwdHDSmFKwcmkcSL6h/J50wJWkunf8DmV26MAV79Z9N53VyQq95a8ieYh8Tdx5gsvxp/EBbVsbDHDAUE9uzwpMCEUDB17s8b8cHhoNn9GgiEWi37er6D1iVvDVZuEbEqNy65MGuP4fVHOtzgLygXfe6E/NdeRqkirbLbWfH4dJ0NrxOO7+ZIQUMyUg5lnP+fEFrUHCsWKoou51OP9ajA4L5M8Z5vSRRWgqvI3Kkl0aSuD1WG2B32yFXx6cLYWa04EFVw7mUlWf7FIFlBNTwuUnvp0SFitjHa71qDLkvSlTAGZTaV/+uesnhV+yjn2kYpOU5i8iWxyVWdjWkKwcZQJliignfBCa8+R1Fk3PpdddH+vVmAGufOyd4VRNWJE3VWxWMCk2S6vdB5Q0HWIDQ9HWTUbXy5BBKNBcLgNEdh4iw6WfOhKG0wPgcxysTy/dIIMkbdkPPkN1KBEhD4rtPLcjlW2rHCrFHbIf3uKAqOgecrZHjnrfjg1oZdKLelanUtT6XwVSz5mKR0Jtab3490yJxBwHTtlTgrokcmXxTO+E/F4JUxpmxc4ssc9NBGPprmW+q4EzGqUAPoY96BILqMbbQoqM3ynIMaiTKTg3vrPtmezGtVegZ64kStif7B29e1SVdVx2VYm3ruMy2akvwINcU+tMN/62Bs1b3soR6ZkwFhM13W6KAyHCbQvJ6Cj2f8P5DuapaJIYSKnCUud9kTHrfR/xxVr34B/9EieANKkNE7yAacH10+UW7i6ZjXT/HFKTzs9RdlrUoAtqsyXP09rPoRmS/gDtDYjPcjSWQU+K3wkI2arH2WkLn2rUMCxT3MqsqYXQWd3m1aCzSUHPMhxkrkPgvru1HCLmtDLRLcd3lxBVaTIlyAfwl98v+/SXKB9tSrgkCHenD+cCCP02fvcN/hFolw4MpLvQUDHLsfb4Q4cNsS+qzi58GhOC7H6DKa+flQv1Vwd7TRjAS9D/4S3ONYV9WnrvVi8cI/vzyjKe6gseRFMBXU/IT8rVmUxuEuf9BKOZacxZM+Vft9sqGKNz07b2JBdTQX2z+/MkdlYweG5PZfmWOZRzlVT6KsninxxPi7bHQH/GvkU7E0L567X0/MkCN0dAHqjBURO9ok6tptYEdsvO8aYvh2F3kzywzeOPgFfZJ10Syv+eBKRk1r9zZCpJlKpFI2LQpw8e35gTK+PHzztwh6NF3AKbRD66djEJGVAFe15kydtEh6qWH7aUqgCdUB3KkipGgnRhQSgFFIcR9tRR8OP3QkfTfv9viAg4kjbyV6uAJcEzQQX68u5iMjr3s8vwbw1XRzmPr3rVLt2zM0dn41V0T7hTz+kWTE2j58xDYcngLDxgvbdFCmAZEmvTVmPfRgLF9OiaKOD4LqkptdmeEfmpCtT00SsYh0aM5yaMGqSUQVE+0Cj9LHXPtLk+LEDElA3mf4CR6w5e6GZhhD/hbXKZ8AJMVlTGKQv9Xky2JTxneoo4OgwC4SiNu1AEoo6ODLEBkVuqrFDX4zdikl1oQsgGkM/UwotMHKLSE0+uIxbU6mEomhZlR1R6dsM5EV0ctNR7r+yGiNfOSLEWhB3n0LSkNsBZL67Hpiv3FDMD6MSrbYWZu8RX5NvISjMDvZHxo6vqrNsX5QqR5FWnZMAd2GdXjhuX6v4mRX3KFu5KDBIjOnHJO6ALYLOUEKGkNjJLhH/7eqO7cAqYcCATTZtU3fpCmFIh69AtwdhjQGSk/Mght6RI1q1zOzLkQ0XXEaot8DAIhgaC84asrS4nLQjZhgYT4U9ZxMmgTPxxCTzP/icWXFQ6LyTKPDmIca3XYUpStHkf13NCyxo4gPPNPBrmshiNLDmCVGs1tkT3Tg2lDmjcLnO05KtjpNS7w2EhaKj4OKwHERJh7eLSgNWZC49xDiws3w5smxjqETZZjr/8s6/CrnXVO5yGR3iQ2SNyc0hz3A++ifjSGepXwtI3ba6DoEQ1h7ME/4WVa3633d1zApEQvRDUZpvuG+ButpqDMHYewI9po2WjDMug1CMTnZC0VROjFl6PGccAapMmFj1CTDWTEvHAX5JZHbUdzVvoKdL7kawxqaAOgaGbVpRYCSnS+Hx1uch+tHmXL5kXkP3FBGKFXSIcSyI5xF3TPB6h9SijPtjcK2r2OBBLCiz6NrYRNayx7Y7AIOa8/1jNRCeyHjbDBbfiqnvfAmgGMTGoWsNEZqwWmqxIsnEU6YCvoXCIDcX1AnilQOPB8S+igsoOG95GiZ+njL9Zto+tr/pUlWl/PUXOnuS9SK/ocM29A2dkK4Z4YsoLtiFILywITQHOYEEs6d8zaZrJ0XCNsSiZw7v1Ao5VCcAlvqkuZXpkOJsqozXCQrEJOmQdSBeuEBZ+OV5tKnrc25UZHZ2jHSCKOLJ9ikrGEvknNbDWwmO5mdfohZHNMit5nBwMbevEm6WwiUYisZ8kADgQ8NCmesFZN7YwEA5L+49rp/bUYM9uv5BYs237LkWcYiIO3z7wllrnNHLHZqfhKYAgGcEX8Kgt8cyFwUd5vnOhuKQ2hP/yUPzcosXTj4cV41RqKAFvq6eNDwZOQr9vDd9x/QVZZWfaSew9GBUYiYCbB026RwBHEc8TbR6EaEVq8xYzcsWGbHh32bHBWuU5GhI9oel8IchTBIPY2u37EsI1Jjzt56gNJuIRgXx0oNvH4bS9KHFDUL8wN4iktatysM8ANuG9VtQ58LcfLWJupCce3AsFcjftQgx0oDv+1Vn2JWzJxxF6wInUFkKFAHkJk6dBEZh6j2+I/mek2XBZ1wmY55Od5fvpU584Z9VKmPLyl+KcauylcEq+/oN/SAmTqk3keo5/JxzpDEL3OASM5krkHW6pItPJO63lDCZmiGknwxotOnU5Gd0ZX8TmzzMhRJVFkvVXUfxByKKBFQZL9m0TtRVSk7ZuJbng5/xguJQJqGNLGu1hTbCtMBeLts71++CZY9FBGn1R2Y4hpTMnJTgWHnIQa3CGLxHdOkohZ/COBP9lKO0vLozhrTJZDu8J4qYq6H16hxIrl6VP0QKdG10G+KSxnx3+9b3kyFiwKeLVlPsFk6Yx4qkNYdEbV5v8XDC5fHpLO7XJyYDGhcXlAy9uAy9716LAUF7PuM0ZJdovOOo4g8zGCCCfEACscJvl6gZzY80nB5n1JItgw2WcqKSl8inZ/NZv9sNFY6b+E2+0o+/sUlCO1BV/IZM5Ad7W1Abkbquk/4PUfVkD54IkAAHIpVTeFqlTqpkva7uvYfKxeX4IIAgWW7RPL8iPx5rcos09sLrejKHjWuqaEhD/QB22Uba3FOYlUgaj3dzY4jmsZ07BTZJq8de7KAsteCWEX7is+qnlz3bASsCTTx0TcD4+P6/IaHYThFwd+9N3lJ+Mvdl54VUH/S31oS1U+djrqdJahzDIYjdmSaWaCFbxLvHnGL81Ll6MxX9PdiJN2Ds6z4MJDNIHXgxMRulg2etm0Y26aiLKFp3VX8RVEdZF5mnzCKTopniYxSINz4X5DyJ2ZNrqZxaSkk0r0gpIx7avJfd+w9tzDU7CRXdDFu1Xtu2miV206cIgpguxupNQKQEHux0CvKd2dVgSTwHUXwaDdo4FL/+olghU4kZflK1dKHpjvqw/DinOCB9lX9/bTCmJN7n1PTfwFq8htp05syhONHow9UKJzOwLpDCXljq7ProBSrm3qoQYRcGFFQNZM3K3K/KJTwNXLp9og0tdUU+1qXMKRVHVjyO5sUHiZVhoRxBGTuxdLNqKKFnjvWYYV7ofQrDgm8UE397d3Hehg/2yPAlYMtPKYT9EahH/uOsavK5Ph9RvcarTa17LUXwiha0jh9HKx/HmO5h+nJoamn9XtcMOQbsm0TazpMeMeEtP4zgL5Nfcr7qenX0StgQZ2VACU5NicFPFDk0V5CYZx18Gp2lWNVMBxRAeNtWHog/uLHpLP+fW/+uE4HZi5l1FwEtKE+d6SMeyX9RyyuWrSlrXXNmvDIiF2BxbtCIxprXsMe5bnW7uLZTOpulGtON53ojV/zKIO390+eSYNGB6DB/WoQSY62RpFBOhXuYLI1IIPqzmtouGe6TOfdfRwXFdiXuDLlSBoJS3VrVsQrhlgLQM4tEvx5hml7Pf7lWQ8FyXTzJpnyjJXVPZeW1oaYe/dnZHJ10Ij8+uqgRnQfdHdf77TdgpAQola3OHyHyGfhh60Uwyg1uWnFwAAAqJqfF0QftPVZbaplMmpGEIgsWKn/IvWvzKOpvZGgP5dLMa+3uZhFghejos/XojSpsrM9l7C9S0FV42+GxqDyhE26zpiYdCOJaBCX9m0GC8zjZxTAVU+y7guOGqdPeef7Mv7ebcw+qsKRQ7LhLe/jYOm7odeBVEjLH/s1qFRGVCM4WIuYYciLnJ0PBpJxq865dyb8HjBnqzKl4RKCyUAyBmvLbiIy8+UsWflmOODiu652ob/wcr5uUO8wn4OX4bJYdIgpm3Is5R4mMiRG0ct0xrK+CpQWqtgj1dUdFNoX7v5eoik/ebqpgCSwDWemqdzSgjwzxZwAmyfMccXy/ISXn3son/dI/G5Hl9x1oDY9PEk/yQkL+gEJibFGinuOhRDtgUAJezhoLAi6W58BRRBsxvskj/VbAd2bH0b2i31EW7QkBPmWyH3CcRBzB9CLqsspjdbYahQ53+zQG4oCNcP4hJwBahFqNswNOR2M3vSsBlsLe+Ix8xu4hGmg6VZDONX5cgRCQwEcAAAA==" alt="五铢钱背面（素背）" draggable="false" style="width:100%;height:100%;display:block;border-radius:50%;user-select:none;-webkit-user-drag:none;">`;
+
+  function renderCoins(){
+    coinsRow.innerHTML = "";
+    for(let i=0; i<3; i++){
+      const slot = document.createElement('div');
+      slot.className = 'coin-slot';
+      const c3d = document.createElement('div');
+      c3d.className = 'coin-3d';
+      c3d.id = 'coin3d-' + i;
+
+      const front = document.createElement('div');
+      front.className = 'coin-face front';
+      front.innerHTML = COIN_FRONT_IMG;
+
+      const back = document.createElement('div');
+      back.className = 'coin-face back';
+      back.innerHTML = COIN_BACK_IMG;
+
+      c3d.appendChild(front);
+      c3d.appendChild(back);
+      slot.appendChild(c3d);
+      coinsRow.appendChild(slot);
+      setCoinVisual(i, coinFaces[i], 0);
+    }
+  }
+
+  // 设置某枚铜钱正/背面展示（附带自然静止微倾角）
+  function setCoinVisual(index, isFront, baseRotate){
+    const el = $('coin3d-' + index);
+    if(!el) return;
+    const tiltY = (index - 1) * 4 + (baseRotate !== undefined ? baseRotate : (Math.random()*10 - 5));
+    const tiltZ = (Math.random()*8 - 4);
+    const tiltX = (Math.random()*6 - 3);
+    // 若为背面，基础 rotateY 加 180 度
+    const y = (isFront ? 0 : 180) + tiltY;
+    el.dataset.face = isFront ? 'front' : 'back';
+    el.style.transform = `rotateX(${tiltX}deg) rotateY(${y}deg) rotateZ(${tiltZ}deg)`;
+  }
+
+  // 单枚铜钱克制的翻转动画，最终落在目标正/背面
+  function flipCoinTo(index, targetFront, delayMs){
+    return new Promise(resolve => {
+      const slot = coinsRow.children[index];
+      const el = $('coin3d-' + index);
+      if(!slot || !el){ resolve(); return; }
+
+      const curFace = el.dataset.face === 'front';
+      const curBase = curFace ? 0 : 180;
+      // 旋转圈数克制：半圈或一圈半，带自然减速
+      const turns = curFace === targetFront ? 360 : 540;
+      const endTiltY = (index - 1) * 5 + (Math.random()*8 - 4);
+      const endY = (targetFront ? 0 : 180) + turns + endTiltY;
+      const endX = (Math.random()*10 - 5);
+      const endZ = (Math.random()*10 - 5);
+
+      setTimeout(() => {
+        slot.classList.add('lifted');
+        el.classList.add('flipping');
+        el.style.transform = `rotateX(${endX}deg) rotateY(${endY}deg) rotateZ(${endZ}deg)`;
+
+        setTimeout(() => {
+          el.classList.remove('flipping');
+          slot.classList.remove('lifted');
+          // 归位角度，避免角度无限累加
+          setCoinVisual(index, targetFront, endTiltY * 0.4);
+          resolve();
+        }, 790);
+      }, delayMs);
+    });
+  }
+
+  // 随机生成三枚正/背面（每枚 50%）
+  function randomThreeCoins(){
+    function bit(){
+      try{
+        const a = new Uint8Array(1);
+        crypto.getRandomValues(a);
+        return (a[0] & 1) === 0;
+      }catch(e){
+        return Math.random() < 0.5;
+      }
+    }
+    return [bit(), bit(), bit()];
+  }
+
+  // 根据三枚铜钱计算单爻
+  // 背=阳(3)，字=阴(2)
+  // 三背(9)=老阳(动阳)；两背一字(8)=少阴；一背两字(7)=少阳；三字(6)=老阴(动阴)
+  function calcYao(faces){
+    // faces: true=字(正面), false=背
+    const backCount = faces.filter(f => !f).length;
+    const charCount = 3 - backCount;
+    let type, yin, moving, sum, label;
+    if(backCount === 3){
+      type = "老阳"; yin = false; moving = true; sum = 9;
+      label = "三背 · 老阳（动）";
+    }else if(backCount === 2){
+      type = "少阴"; yin = true; moving = false; sum = 8;
+      label = "两背一字 · 少阴";
+    }else if(backCount === 1){
+      type = "少阳"; yin = false; moving = false; sum = 7;
+      label = "一背两字 · 少阳";
+    }else{
+      type = "老阴"; yin = true; moving = true; sum = 6;
+      label = "三字 · 老阴（动）";
+    }
+    return {faces: faces.slice(), backCount, charCount, type, yin, moving, sum, label};
+  }
+
+  // 八卦索引由三爻阴阳(0阴1阳)计算，自下而上
+  function trigramIndex(bits){
+    return bits[0] + bits[1]*2 + bits[2]*4;
+  }
+
+  // 渲染左侧本卦/右侧变卦爻线栈
+  function renderStacks(){
+    benStack.innerHTML = "";
+    bianStack.innerHTML = "";
+
+    // 显示顺序：上爻到初爻（视觉上从上往下）
+    const posNames = ["上爻","五爻","四爻","三爻","二爻","初爻"];
+    for(let row = 5; row >= 0; row--){
+      const item = throws[row];
+
+      // 本卦行
+      const bRow = document.createElement('div');
+      bRow.className = 'yao-row' + (item ? '' : ' empty');
+      const bPos = document.createElement('span');
+      bPos.className = 'yao-pos';
+      bPos.textContent = posNames[5 - row];
+      const bBar = document.createElement('div');
+      bBar.className = 'yao-bar ' + (item ? (item.yin ? 'yin' : 'yang') : '');
+      if(!item){
+        bBar.innerHTML = '<div class="seg"></div><div class="seg"></div>';
+      }else if(item.yin){
+        bBar.innerHTML = '<div class="seg"></div><div class="seg"></div>';
+      }else{
+        bBar.innerHTML = '<div class="single"></div>';
+      }
+      const bMark = document.createElement('span');
+      bMark.className = 'yao-mark';
+      bMark.textContent = item ? (item.moving ? (item.yin ? '×' : '○') : '') : '';
+      bRow.appendChild(bPos);
+      bRow.appendChild(bBar);
+      bRow.appendChild(bMark);
+      benStack.appendChild(bRow);
+
+      // 变卦行（若已有动爻才显示变卦列）
+      const hasAnyMoving = throws.some(x => x && x.moving);
+      if(hasAnyMoving){
+        const cRow = document.createElement('div');
+        cRow.className = 'yao-row' + (item ? '' : ' empty');
+        const cPos = document.createElement('span');
+        cPos.className = 'yao-pos';
+        cPos.textContent = posNames[5 - row];
+        const cBar = document.createElement('div');
+        if(!item){
+          cBar.className = 'yao-bar';
+          cBar.innerHTML = '<div class="seg"></div><div class="seg"></div>';
+        }else{
+          const changedYin = item.moving ? !item.yin : item.yin;
+          cBar.className = 'yao-bar ' + (changedYin ? 'yin' : 'yang');
+          if(changedYin){
+            cBar.innerHTML = '<div class="seg"></div><div class="seg"></div>';
+          }else{
+            cBar.innerHTML = '<div class="single"></div>';
+          }
+        }
+        cRow.appendChild(cPos);
+        cRow.appendChild(cBar);
+        bianStack.appendChild(cRow);
+      }
+    }
+
+    // 更新列显示与标题
+    const hasAnyMoving = throws.some(x => x && x.moving);
+    bianColumn.style.display = hasAnyMoving ? 'flex' : 'none';
+
+    if(throws.length === 6){
+      const benBits = throws.map(t => t.yin ? 0 : 1);
+      const lowerIdx = trigramIndex(benBits.slice(0,3));
+      const upperIdx = trigramIndex(benBits.slice(3,6));
+      const benHex = HEXAGRAMS[upperIdx * 8 + lowerIdx];
+      benCaption.innerHTML = `本卦 · <strong>${benHex.name}</strong>`;
+
+      if(hasAnyMoving){
+        const bianBits = throws.map(t => t.moving ? (t.yin ? 1 : 0) : (t.yin ? 0 : 1));
+        const bLower = trigramIndex(bianBits.slice(0,3));
+        const bUpper = trigramIndex(bianBits.slice(3,6));
+        const bianHex = HEXAGRAMS[bUpper * 8 + bLower];
+        bianCaption.innerHTML = `变卦 · <strong>${bianHex.name}</strong>`;
+      }else{
+        bianCaption.textContent = "静卦 · 无变爻";
+      }
+    }else{
+      benCaption.textContent = `本卦 · 已成 ${throws.length}/6 爻`;
+      if(hasAnyMoving){
+        bianCaption.textContent = "变卦 · 待成";
+      }
+    }
+
+    // 六掷记录条
+    throwHistory.innerHTML = "";
+    const orderNames = ["初爻","二爻","三爻","四爻","五爻","上爻"];
+    throws.forEach((t, idx) => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.textContent = `${orderNames[idx]}：${t.label}`;
+      throwHistory.appendChild(div);
+    });
+
+    progressTxt.textContent = `${throws.length} / 6 爻`;
+  }
+
+  // 根据当前六爻生成卦辞解读
+  function renderReading(){
+    if(throws.length < 6){
+      readingBox.style.display = 'none';
+      return;
+    }
+    const benBits = throws.map(t => t.yin ? 0 : 1);
+    const lowerIdx = trigramIndex(benBits.slice(0,3));
+    const upperIdx = trigramIndex(benBits.slice(3,6));
+    const benHex = HEXAGRAMS[upperIdx * 8 + lowerIdx];
+    const benSym = (TRIGRAMS[upperIdx]?.sym || '') + '';
+    const movingList = throws
+      .map((t, idx) => ({t, idx, pos: ["初","二","三","四","五","上"][idx]}))
+      .filter(x => x.t.moving);
+
+    let bianHex = null;
+    if(movingList.length > 0){
+      const bianBits = throws.map(t => t.moving ? (t.yin ? 1 : 0) : (t.yin ? 0 : 1));
+      const bLower = trigramIndex(bianBits.slice(0,3));
+      const bUpper = trigramIndex(bianBits.slice(3,6));
+      bianHex = HEXAGRAMS[bUpper * 8 + bLower];
+    }
+
+    const movingText = movingList.length
+      ? movingList.map(x => `${x.pos}爻（${x.t.label}）`).join("、")
+      : "无动爻（静卦）";
+
+    let html = "";
+    if(sessionQuestion){
+      html += `<div class="reading-question">所问：${escapeHTML(sessionQuestion)}</div>`;
+    }
+
+    html += `<div class="gua-pair">`;
+    html += `<div class="gua-card">
+      <div class="role">本卦 · 现状与本因</div>
+      <div class="gname">${benHex.name}</div>
+      <div class="gmeta">${benHex.sym} · 上${TRIGRAMS[upperIdx].name}(${TRIGRAMS[upperIdx].nature}) 下${TRIGRAMS[lowerIdx].name}(${TRIGRAMS[lowerIdx].nature})</div>
+    </div>`;
+    if(bianHex){
+      const bianBits = throws.map(t => t.moving ? (t.yin ? 1 : 0) : (t.yin ? 0 : 1));
+      const bLower = trigramIndex(bianBits.slice(0,3));
+      const bUpper = trigramIndex(bianBits.slice(3,6));
+      html += `<div class="gua-card">
+        <div class="role">之卦 · 趋势与转化</div>
+        <div class="gname">${bianHex.name}</div>
+        <div class="gmeta">${bianHex.sym} · 上${TRIGRAMS[bUpper].name}(${TRIGRAMS[bUpper].nature}) 下${TRIGRAMS[bLower].name}(${TRIGRAMS[bLower].nature})</div>
+      </div>`;
+    }else{
+      html += `<div class="gua-card">
+        <div class="role">之卦 · 趋势与转化</div>
+        <div class="gname">守常不动</div>
+        <div class="gmeta">六爻皆静，宜专心体会本卦之象</div>
+      </div>`;
+    }
+    html += `</div>`;
+
+    html += `<div class="gua-block">
+      <h4>本卦卦辞</h4>
+      <p>${benHex.gua}</p>
+      <p class="xiang">象曰：${benHex.xiang}</p>
+    </div>`;
+
+    if(bianHex){
+      html += `<div class="gua-block">
+        <h4>变卦卦辞</h4>
+        <p>${bianHex.gua}</p>
+        <p class="xiang">象曰：${bianHex.xiang}</p>
+      </div>`;
+    }
+
+    html += `<div class="advice-box">
+      <div><strong>动爻：</strong>${movingText}</div>
+      <div style="margin-top:5px;"><strong>观象参考：</strong>${bianHex ? bianHex.advice : benHex.advice}</div>
+      ${movingList.length >= 3 ? `<div style="margin-top:5px;color:#7e2c1e;">动爻较多，事态变化明显：宜以本卦看根基，重点参照变卦趋势，谋定而后动。</div>` : ""}
+    </div>`;
+
+    readingBox.innerHTML = html;
+    readingBox.style.display = 'block';
+  }
+
+  function escapeHTML(s){
+    return String(s).replace(/[&<>"']/g, m => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[m]));
+  }
+
+  // 执行一次掷钱（动画 + 记录）
+  async function performOneThrow(){
+    if(isCasting || throws.length >= 6) return;
+    isCasting = true;
+    castBtn.disabled = true;
+    autoBtn.disabled = true;
+
+    const step = throws.length + 1;
+    const stepNames = ["初爻","二爻","三爻","四爻","五爻","上爻"];
+    throwStatus.innerHTML = `静心摇钱…… 正在掷 <span class="tag">第 ${step} 爻 · ${stepNames[throws.length]}</span>`;
+
+    const newFaces = randomThreeCoins();
+
+    // 依次翻转三枚钱，克制而清晰
+    await Promise.all([
+      flipCoinTo(0, newFaces[0], 0),
+      flipCoinTo(1, newFaces[1], 70),
+      flipCoinTo(2, newFaces[2], 140)
+    ]);
+
+    coinFaces = newFaces;
+    const yao = calcYao(newFaces);
+    throws.push(yao);
+
+    // 更新即时结果提示
+    const faceDesc = newFaces.map(f => f ? "字" : "背").join(" · ");
+    throwStatus.innerHTML = `第 ${step} 爻（${stepNames[step-1]}）：<span class="tag">${faceDesc}</span> → <span class="tag">${yao.label}</span>`;
+
+    // 更新投掷记录标签
+    throwHistory.innerHTML = "";
+    const orderNames = ["初爻","二爻","三爻","四爻","五爻","上爻"];
+    throws.forEach((t, idx) => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.textContent = `${orderNames[idx]}：${t.label}`;
+      throwHistory.appendChild(div);
+    });
+
+    progressTxt.textContent = `${throws.length} / 6 爻`;
+    // 若尚未满6爻，先实时画出已成的本卦爻线
+    renderPartialStacks();
+
+    if(throws.length === 6){
+      renderStacks();
+      renderReading();
+      saveArchive();
+      castBtn.textContent = "六爻已成 · 可重新起卦";
+      castBtn.disabled = false;
+      autoBtn.disabled = true;
+    }else{
+      castBtn.textContent = `继续掷钱 · 第 ${throws.length + 1} 爻`;
+      castBtn.disabled = false;
+      autoBtn.disabled = false;
+    }
+
+    isCasting = false;
+  }
+
+  // 未满6爻时的本卦即时渲染（避免先露出变卦）
+  function renderPartialStacks(){
+    benStack.innerHTML = "";
+    bianColumn.style.display = "none";
+    const posNames = ["上爻","五爻","四爻","三爻","二爻","初爻"];
+    for(let row = 5; row >= 0; row--){
+      const item = throws[row];
+      const bRow = document.createElement('div');
+      bRow.className = 'yao-row' + (item ? '' : ' empty');
+      const bPos = document.createElement('span');
+      bPos.className = 'yao-pos';
+      bPos.textContent = posNames[5 - row];
+      const bBar = document.createElement('div');
+      bBar.className = 'yao-bar ' + (item ? (item.yin ? 'yin' : 'yang') : '');
+      if(!item){
+        bBar.innerHTML = '<div class="seg"></div><div class="seg"></div>';
+      }else if(item.yin){
+        bBar.innerHTML = '<div class="seg"></div><div class="seg"></div>';
+      }else{
+        bBar.innerHTML = '<div class="single"></div>';
+      }
+      const bMark = document.createElement('span');
+      bMark.className = 'yao-mark';
+      bMark.textContent = item && item.moving ? (item.yin ? '×' : '○') : '';
+      bRow.appendChild(bPos);
+      bRow.appendChild(bBar);
+      bRow.appendChild(bMark);
+      benStack.appendChild(bRow);
+    }
+    benCaption.textContent = `本卦 · 已成 ${throws.length}/6 爻`;
+    progressTxt.textContent = `${throws.length} / 6 爻`;
+  }
+
+  // 六十四卦爻辞（按卦名索引，自初爻至上爻）
+  const YAOCI = {"乾为天": ["初九：潜龙，勿用。", "九二：见龙在田，利见大人。", "九三：君子终日乾乾，夕惕若，厉，无咎。", "九四：或跃在渊，无咎。", "九五：飞龙在天，利见大人。", "上九：亢龙有悔。"], "坤为地": ["初六：履霜，坚冰至。", "六二：直，方，大，不习，无不利。", "六三：含章可贞，或从王事，无成有终。", "六四：括囊，无咎无誉。", "六五：黄裳，元吉。", "上六：龙战于野，其血玄黄。"], "水雷屯": ["初九：磐桓，利居贞，利建侯。", "六二：屯如邅如，乘马班如，匪寇婚媾，女子贞不字，十年乃字。", "六三：即鹿无虞，惟入于林中，君子几不如舍，往吝。", "六四：乘马班如，求婚媾，往吉，无不利。", "九五：屯其膏，小贞吉，大贞凶。", "上六：乘马班如，泣血涟如。"], "山水蒙": ["初六：发蒙，利用刑人，用说桎梏，以往吝。", "九二：包蒙，吉；纳妇，吉；子克家。", "六三：勿用取女，见金夫，不有躬，无攸利。", "六四：困蒙，吝。", "六五：童蒙，吉。", "上九：击蒙，不利为寇，利御寇。"], "水天需": ["初九：需于郊，利用恒，无咎。", "九二：需于沙，小有言，终吉。", "九三：需于泥，致寇至。", "六四：需于血，出自穴。", "九五：需于酒食，贞吉。", "上六：入于穴，有不速之客三人来，敬之终吉。"], "天水讼": ["初六：不永所事，小有言，终吉。", "九二：不克讼，归而逋，其邑人三百户，无眚。", "六三：食旧德，贞厉，终吉；或从王事，无成。", "九四：不克讼，复即命，渝安贞，吉。", "九五：讼，元吉。", "上九：或锡之鞶带，终朝三褫之。"], "地水师": ["初六：师出以律，否臧凶。", "九二：在师中，吉，无咎，王三锡命。", "六三：师或舆尸，凶。", "六四：师左次，无咎。", "六五：田有禽，利执言，无咎；长子帅师，弟子舆尸，贞凶。", "上六：大君有命，开国承家，小人勿用。"], "水地比": ["初六：有孚比之，无咎。有孚盈缶，终来有他，吉。", "六二：比之自内，贞吉。", "六三：比之匪人。", "六四：外比之，贞吉。", "九五：显比，王用三驱，失前禽；邑人不诫，吉。", "上六：比之无首，凶。"], "风天小畜": ["初九：复自道，何其咎，吉。", "九二：牽复，吉。", "九三：舆说辐，夫妻反目。", "六四：有孚，血去惕出，无咎。", "九五：有孚挛如，富以其邻。", "上九：既雨既处，尚德载，妇贞厉；月几望，君子征凶。"], "天泽履": ["初九：素履，往无咎。", "九二：履道坦坦，幽人贞吉。", "六三：眇能视，跛能履，履虎尾，咥人，凶；武人为于大君。", "九四：履虎尾，愬愬，终吉。", "九五：夬履，贞厉。", "上九：视履考祥，其旋元吉。"], "地天泰": ["初九：拔茅茹，以其汇，征吉。", "九二：包荒，用冯河，不遐遗，朋亡，得尚于中行。", "九三：无平不陂，无往不复，艰贞无咎；勿恤其孚，于食有福。", "六四：翩翩不富，以其邻，不戒以孚。", "六五：帝乙归妹，以祉元吉。", "上六：城复于隍，勿用师，自邑告命，贞吝。"], "天地否": ["初六：拔茅茹，以其汇，贞吉亨。", "六二：包承，小人吉，大人否亨。", "六三：包羞。", "九四：有命无咎，畴离祉。", "九五：休否，大人吉。其亡其亡，系于苞桑。", "上九：倾否，先否后喜。"], "天火同人": ["初九：同人于门，无咎。", "六二：同人于宗，吝。", "九三：伏戎于莽，升其高陵，三岁不兴。", "九四：乘其墉，弗克攻，吉。", "九五：同人，先号咷而后笑，大师克相遇。", "上九：同人于郊，无悔。"], "火天大有": ["初九：无交害，匪咎，艰则无咎。", "九二：大车以载，有攸往，无咎。", "九三：公用亨于天子，小人弗克。", "九四：匪其彭，无咎。", "六五：厥孚交如，威如，吉。", "上九：自天祐之，吉无不利。"], "地山谦": ["初六：谦谦君子，用涉大川，吉。", "六二：鸣谦，贞吉。", "九三：劳谦君子，有终，吉。", "六四：无不利，撝谦。", "六五：不富以其邻，利用侵伐，无不利。", "上六：鸣谦，利用行师，征邑国。"], "雷地豫": ["初六：鸣豫，凶。", "六二：介于石，不终日，贞吉。", "六三：盱豫，悔，迟有悔。", "九四：由豫，大有得，勿疑，朋盍簪。", "六五：贞疾，恒不死。", "上六：冥豫，成有渝，无咎。"], "泽雷随": ["初九：官有渝，贞吉，出门交有功。", "六二：系小子，失丈夫。", "六三：系丈夫，失小子，随有求得，利居贞。", "九四：随有获，贞凶；有孚在道，以明，何咎。", "九五：孚于嘉，吉。", "上六：拘系之，乃从维之，王用亨于西山。"], "山风蛊": ["初六：干父之蛊，有子，考无咎，厉终吉。", "九二：干母之蛊，不可贞。", "九三：干父之蛊，小有悔，无大咎。", "六四：裕父之蛊，往见吝。", "六五：干父之蛊，用誉。", "上九：不事王侯，高尚其事。"], "地泽临": ["初九：咸临，贞吉。", "九二：咸临，吉，无不利。", "六三：甘临，无攸利，既忧之，无咎。", "六四：至临，无咎。", "六五：知临，大君之宜，吉。", "上六：敦临，吉，无咎。"], "风地观": ["初六：童观，小人无咎，君子吝。", "六二：窥观，利女贞。", "六三：观我生，进退。", "六四：观国之光，利用宾于王。", "九五：观我生，君子无咎。", "上九：观其生，君子无咎。"], "火雷噬嗑": ["初九：屦校灭趾，无咎。", "六二：噬肤灭鼻，无咎。", "六三：噬腊肉，遇毒，小吝，无咎。", "九四：噬干胏，得金矢，利艰贞，吉。", "六五：噬干肉，得黄金，贞厉，无咎。", "上九：何校灭耳，凶。"], "山火贲": ["初九：贲其趾，舍车而徒。", "六二：贲其须。", "九三：贲如濡如，永贞吉。", "六四：贲如皤如，白马翰如，匪寇婚媾。", "六五：贲于丘园，束帛戋戋，吝，终吉。", "上九：白贲，无咎。"], "山地剥": ["初六：剥床以足，蔑贞凶。", "六二：剥床以辨，蔑贞凶。", "六三：剥之，无咎。", "六四：剥床以肤，凶。", "六五：贯鱼，以宫人宠，无不利。", "上九：硕果不食，君子得舆，小人剥庐。"], "地雷复": ["初九：不远复，无祇悔，元吉。", "六二：休复，吉。", "六三：频复，厉，无咎。", "六四：中行独复。", "六五：敦复，无悔。", "上六：迷复，凶，有灾眚。用行师，终有大败，以其国君凶，至于十年不克征。"], "天雷无妄": ["初九：无妄，往吉。", "六二：不耕获，不菑畬，则利有攸往。", "六三：无妄之灾，或系之牛，行人之得，邑人之灾。", "九四：可贞，无咎。", "九五：无妄之疾，勿药有喜。", "上九：无妄，行有眚，无攸利。"], "山天大畜": ["初九：有厉，利已。", "九二：舆说輹。", "九三：良马逐，利艰贞。日闲舆卫，利有攸往。", "六四：童牛之牿，元吉。", "六五：豮豕之牙，吉。", "上九：何天之衢，亨。"], "山雷颐": ["初九：舍尔灵龟，观我朵颐，凶。", "六二：颠颐，拂经，于丘颐，征凶。", "六三：拂颐，贞凶，十年勿用，无攸利。", "六四：颠颐，吉；虎视眈眈，其欲逐逐，无咎。", "六五：拂经，居贞吉，不可涉大川。", "上九：由颐，厉吉，利涉大川。"], "泽风大过": ["初六：藉用白茅，无咎。", "九二：枯杨生稊，老夫得其女妻，无不利。", "九三：栋桡，凶。", "九四：栋隆，吉；有它吝。", "九五：枯杨生华，老妇得其士夫，无咎无誉。", "上六：过涉灭顶，凶，无咎。"], "坎为水": ["初六：习坎，入于坎窞，凶。", "九二：坎有险，求小得。", "六三：来之坎坎，险且枕，入于坎窞，勿用。", "六四：樽酒簋贰，用缶，纳约自牖，终无咎。", "九五：坎不盈，祗既平，无咎。", "上六：系用徽纆，寘于丛棘，三岁不得，凶。"], "离为火": ["初九：履错然，敬之无咎。", "六二：黄离，元吉。", "九三：日昃之离，不鼓缶而歌，则大耋之嗟，凶。", "九四：突如其来如，焚如，死如，弃如。", "六五：出涕沱若，戚嗟若，吉。", "上九：王用出征，有嘉，折首，获其匪丑，无咎。"], "泽山咸": ["初六：咸其拇。", "六二：咸其腓，凶，居吉。", "九三：咸其股，执其随，往吝。", "九四：贞吉悔亡，憧憧往来，朋从尔思。", "九五：咸其脢，无悔。", "上六：咸其辅颊舌。"], "雷风恒": ["初六：浚恒，贞凶，无攸利。", "九二：悔亡。", "九三：不恒其德，或承之羞，贞吝。", "九四：田无禽。", "六五：恒其德，贞，妇人吉，夫子凶。", "上六：振恒，凶。"], "天山遁": ["初六：遯尾，厉，勿用有攸往。", "六二：执之用黄牛之革，莫之胜说。", "九三：系遯，有疾厉，畜臣妾吉。", "九四：好遯，君子吉，小人否。", "九五：嘉遯，贞吉。", "上九：肥遯，无不利。"], "雷天大壮": ["初九：壮于趾，征凶，有孚。", "九二：贞吉。", "九三：小人用壮，君子用罔，贞厉。羝羊触藩，羸其角。", "九四：贞吉悔亡，藩决不羸，壮于大舆之輹。", "六五：丧羊于易，无悔。", "上六：羝羊触藩，不能退，不能遂，无攸利，艰则吉。"], "火地晋": ["初六：晋如摧如，贞吉。罔孚，裕无咎。", "六二：晋如愁如，贞吉。受兹介福，于其王母。", "六三：众允，悔亡。", "九四：晋如硕鼠，贞厉。", "六五：悔亡，失得勿恤，往吉无不利。", "上九：晋其角，维用伐邑，厉吉无咎，贞吝。"], "地火明夷": ["初九：明夷于飞，垂其翼。君子于行，三日不食，有攸往，主人有言。", "六二：明夷，夷于左股，用拯马壮，吉。", "九三：明夷于南狩，得其大首，不可疾贞。", "六四：入于左腹，获明夷之心，于出门庭。", "六五：箕子之明夷，利贞。", "上六：不明晦，初登于天，后入于地。"], "风火家人": ["初九：闲有家，悔亡。", "六二：无攸遂，在中馈，贞吉。", "九三：家人嗃嗃，悔厉吉；妇子嘻嘻，终吝。", "六四：富家，大吉。", "九五：王假有家，勿恤，吉。", "上九：有孚威如，终吉。"], "火泽睽": ["初九：悔亡，丧马勿逐，自复。见恶人，无咎。", "九二：遇主于巷，无咎。", "六三：见舆曳，其牛掣，其人天且劓，无初有终。", "九四：睽孤，遇元夫，交孚，厉无咎。", "六五：悔亡，厥宗噬肤，往何咎。", "上九：睽孤，见豕负涂，载鬼一车，先张之弧，后说之弧，匪寇婚媾，往遇雨则吉。"], "水山蹇": ["初六：往蹇，来誉。", "六二：王臣蹇蹇，匪躬之故。", "九三：往蹇，来反。", "六四：往蹇，来连。", "九五：大蹇，朋来。", "上六：往蹇，来硕，吉；利见大人。"], "雷水解": ["初六：无咎。", "九二：田获三狐，得黄矢，贞吉。", "六三：负且乘，致寇至，贞吝。", "九四：解而拇，朋至斯孚。", "六五：君子维有解，吉；有孚于小人。", "上六：公用射隼于高墉之上，获之，无不利。"], "山泽损": ["初九：已事遄往，无咎，酌损之。", "九二：利贞，征凶，弗损益之。", "六三：三人行，则损一人；一人行，则得其友。", "六四：损其疾，使遄有喜，无咎。", "六五：或益之，十朋之龟弗克违，元吉。", "上九：弗损益之，无咎，贞吉，利有攸往，得臣无家。"], "风雷益": ["初九：利用为大作，元吉，无咎。", "六二：或益之，十朋之龟弗克违，永贞吉。王用享于帝，吉。", "六三：益之用凶事，无咎；有孚中行，告公用圭。", "六四：中行，告公从，利用为依迁国。", "九五：有孚惠我德，勿问元吉；有孚惠心，勿问元吉。", "上九：莫益之，或击之，立心勿恒，凶。"], "泽天夬": ["初九：壮于前趾，往不胜为咎。", "九二：惕号，莫夜有戎，勿恤。", "九三：壮于頄，有凶。君子夬夬，独行遇雨，若濡有愠，无咎。", "九四：臀无肤，其行次且。牵羊悔亡，闻言不信。", "九五：苋陆夬夬，中行无咎。", "上六：无号，终有凶。"], "天风姤": ["初六：系于金柅，贞吉。有攸往，见凶，羸豕孚蹢躅。", "九二：包有鱼，无咎，不利宾。", "九三：臀无肤，其行次且，厉，无大咎。", "九四：包无鱼，起凶。", "九五：以杞包瓜，含章，有陨自天。", "上九：姤其角，吝，无咎。"], "泽地萃": ["初六：有孚不终，乃乱乃萃。若号，一握为笑，勿恤，往无咎。", "六二：引吉，无咎。孚乃利用禴。", "六三：萃如嗟如，无攸利，往无咎，小吝。", "九四：大吉，无咎。", "九五：萃有位，无咎。匪孚，元永贞，悔亡。", "上六：赍咨涕洟，无咎。"], "地风升": ["初六：允升，大吉。", "九二：孚乃利用禴，无咎。", "九三：升虚邑。", "六四：王用亨于岐山，吉无咎。", "六五：贞吉，升阶。", "上六：冥升，利于不息之贞。"], "泽水困": ["初六：臀困于株木，入于幽谷，三岁不觌。", "九二：困于酒食，朱绂方来，利用亨祀，征凶，无咎。", "六三：困于石，据于蒺藜，入于其宫，不见其妻，凶。", "九四：来徐徐，困于金车，吝，有终。", "九五：劓刖，困于赤绂，乃徐有说，利用祭祀。", "上六：困于葛藟，于臲卼，曰动悔，有悔，征吉。"], "水风井": ["初六：井泥不食，旧井无禽。", "九二：井谷射鲋，瓮敝漏。", "九三：井渫不食，为我心恻，可用汲，王明，并受其福。", "六四：井甃，无咎。", "九五：井冽，寒泉食。", "上六：井收勿幕，有孚元吉。"], "泽火革": ["初九：巩用黄牛之革。", "六二：己日乃革之，征吉，无咎。", "九三：征凶，贞厉，革言三就，有孚。", "九四：悔亡，有孚改命，吉。", "九五：大人虎变，未占有孚。", "上六：君子豹变，小人革面，征凶，居贞吉。"], "火风鼎": ["初六：鼎颠趾，利出否，得妾以其子，无咎。", "九二：鼎有实，我仇有疾，不我能即，吉。", "九三：鼎耳革，其行塞，雉膏不食，方雨亏悔，终吉。", "九四：鼎折足，覆公餗，其形渥，凶。", "六五：鼎黄耳金铉，利贞。", "上九：鼎玉铉，大吉，无不利。"], "震为雷": ["初九：震来虩虩，后笑言哑哑，吉。", "六二：震来厉，亿丧贝，跻于九陵，勿逐，七日得。", "六三：震苏苏，震行无眚。", "九四：震遂泥。", "六五：震往来厉，亿无丧，有事。", "上六：震索索，视矍矍，征凶。震不于其躬，于其邻，无咎；婚媾有言。"], "艮为山": ["初六：艮其趾，无咎，利永贞。", "六二：艮其腓，不拯其随，其心不快。", "九三：艮其限，列其夤，厉薰心。", "六四：艮其身，无咎。", "六五：艮其辅，言有序，悔亡。", "上九：敦艮，吉。"], "风山渐": ["初六：鸿渐于干，小子厉，有言，无咎。", "六二：鸿渐于磐，饮食衎衎，吉。", "九三：鸿渐于陆，夫征不复，妇孕不育，凶；利御寇。", "六四：鸿渐于木，或得其桷，无咎。", "九五：鸿渐于陵，妇三岁不孕，终莫之胜，吉。", "上九：鸿渐于陆，其羽可用为仪，吉。"], "雷泽归妹": ["初九：归妹以娣，跛能履，征吉。", "九二：眇能视，利幽人之贞。", "六三：归妹以须，反归以娣。", "九四：归妹愆期，迟归有时。", "六五：帝乙归妹，其君之袂，不如其娣之袂良。月几望，吉。", "上六：女承筐无实，士刲羊无血，无攸利。"], "雷火丰": ["初九：遇其配主，虽旬无咎，往有尚。", "六二：丰其蔀，日中见斗，往得疑疾，有孚发若，吉。", "九三：丰其沛，日中见沫，折其右肱，无咎。", "九四：丰其蔀，日中见斗，遇其夷主，吉。", "六五：来章，有庆誉，吉。", "上六：丰其屋，蔀其家，窥其户，阒其无人，三岁不觌，凶。"], "火山旅": ["初六：旅琐琐，斯其所取灾。", "六二：旅即次，怀其资，得童仆，贞。", "九三：旅焚其次，丧其童仆，贞厉。", "九四：旅于处，得其资斧，我心不快。", "六五：射雉，一矢亡，终以誉命。", "上九：鸟焚其巢，旅人先笑后号咷。丧牛于易，凶。"], "巽为风": ["初六：进退，利武人之贞。", "九二：巽在床下，用史巫纷若，吉，无咎。", "九三：频巽，吝。", "六四：悔亡，田获三品。", "九五：贞吉，悔亡，无不利。无初有终，先庚三日，后庚三日，吉。", "上九：巽在床下，丧其资斧，贞凶。"], "兑为泽": ["初九：和兑，吉。", "九二：孚兑，吉，悔亡。", "六三：来兑，凶。", "九四：商兑，未宁，介疾有喜。", "九五：孚于剥，有厉。", "上六：引兑。"], "风水涣": ["初六：用拯马壮，吉，悔亡。", "九二：涣奔其机，悔亡。", "六三：涣其躬，无悔。", "六四：涣其群，元吉。涣有丘，匪夷所思。", "九五：涣汗其大号，涣王居，无咎。", "上九：涣其血，去逖出，无咎。"], "水泽节": ["初九：不出户庭，无咎。", "九二：不出门庭，凶。", "六三：不节若，则嗟若，无咎。", "六四：安节，亨。", "九五：甘节，吉，往有尚。", "上六：苦节，贞凶，悔亡。"], "风泽中孚": ["初九：虞吉，有它不燕。", "九二：鸣鹤在阴，其子和之，我有好爵，吾与尔靡之。", "六三：得敌，或鼓或罢，或泣或歌。", "六四：月几望，马匹亡，无咎。", "九五：有孚挛如，无咎。", "上九：翰音登于天，贞凶。"], "雷山小过": ["初六：飞鸟以凶。", "六二：过其祖，遇其妣；不及其君，遇其臣，无咎。", "九三：弗过防之，从或戕之，凶。", "九四：无咎，弗过遇之，往厉必戒，勿用永贞。", "六五：密云不雨，自我西郊，公弋取彼在穴。", "上六：弗遇过之，飞鸟离之，凶，是谓灾眚。"], "水火既济": ["初九：曳其轮，濡其尾，无咎。", "六二：妇丧其茀，勿逐，七日得。", "九三：高宗伐鬼方，三年克之，小人勿用。", "六四：繻有衣袽，终日戒。", "九五：东邻杀牛，不如西邻之禴祭，实受其福。", "上六：濡其首，厉。"], "火水未济": ["初六：濡其尾，吝。", "九二：曳其轮，贞吉。", "六三：未济，征凶，利涉大川。", "九四：贞吉悔亡，震用伐鬼方，三年有赏于大国。", "六五：贞吉无悔，君子之光，有孚吉。", "上九：有孚于饮酒，无咎；濡其首，有孚失是。"]};
+
+  // 白话释义（与 YAOCI 一一对应，自初爻至上爻）
+  const BAIHUA = {"乾为天": ["潜伏待时，暂不出头", "龙现于田，见贤人有利", "整日勤勉戒惧，虽险无咎", "或进或退，视时机而行", "飞龙在天，大人居尊位", "升得过高，必有后悔"], "坤为地": ["霜起之时，就要防坚冰将至", "正直方大，顺其自然则无不利", "才华含藏，顺从而不居功", "扎紧口袋，谨言慎行，无过也无誉", "柔顺居中，美德在内，大吉", "阴盛到极点，必然争斗"], "水雷屯": ["创业初期，宜安居守正，建立根基", "处境艰难，进退徘徊，守贞等待时机", "追鹿无向导，入林不如舍弃", "骑马徘徊，求婚，前往则吉", "恩泽未能普施，小事守正吉、大事守正凶", "骑马徘徊，悲泣不止"], "山水蒙": ["启发蒙昧，立规矩，去掉束缚，但以往会有遗憾", "包容蒙童，吉祥，家业可以承继", "不要娶这种见利忘义的女子，没有好处", "身陷蒙昧而困顿，有遗憾", "虚心求教的童蒙，吉", "攻打蒙昧要适度，防御外敌才有利"], "水天需": ["在郊外等待，守常则无过", "在沙滩等待，有小口角，但终究吉", "在泥地等待，招来外患", "在血泊中等待，要从洞穴中走出", "在饮宴中等待，守正则吉", "不请自来的客人，恭敬相待则终吉"], "天水讼": ["不长久纠缠此事，小有争议，终究吉", "争讼不胜，退而避让，封邑之人无灾", "守旧德而度日，守正有危险，但终吉；出仕则无成", "争讼不胜，顺从命令，安于正道则吉", "争讼得到公正判决，大吉", "衣带赏赐，一早上被三次剥夺"], "地水师": ["用兵须有纪律，不合纪律则凶", "将帅在军中，吉而无咎，君王多次嘉奖", "军队载尸而回，凶", "军队退驻休整，无咎", "田猎获禽，正言出战；若长子统帅而弟子载尸，则凶", "君王下令开国封侯，小人不可任用"], "水地比": ["诚信亲附，无咎；诚信充满如满盆清水，终有好处", "从内心亲附，守正吉", "亲附的是不正之人", "从外部亲近贤人，守正吉", "光明地亲附，王狩猎只驱三面，放走前面的禽兽，邑人不必戒备，吉", "亲附时无首领，凶"], "风天小畜": ["回到正道，有何过错，吉", "被牵引而返，吉", "车轴的辐条脱落，夫妻反目", "有诚信，消除血光之忧，惕惧而出，无咎", "以诚信相牵，与邻人共享富足", "积云已降雨，妇人守正有危险；月近望，君子征行则凶"], "天泽履": ["以朴素之心行走，无咎", "行在平坦大道，隐士守正则吉", "瞎子能看，瘸子能走，却踩到虎尾，被咬，凶", "踩虎尾，战战兢兢，终吉", "果断决断，但守正仍有危险", "回看所行，考察吉祥，回旋而行，大吉"], "地天泰": ["拔茅连根，同类相聚，征行吉", "包容荒芜，涉大河，不遗弃远人，结交朋友，得中道之助", "没有只平不陂，没有只往不返；守正艰难则无咎，饮食有福", "轻飘飘地不富足，与邻人同行，不必约定也有诚信", "帝乙嫁妹，得到福祉，大吉", "城墙倒入护城河，不宜出兵，只能从城邑发令，守正有遗憾"], "天地否": ["拔茅连根，守正吉，亨通", "包容承接，小人吉，大人则闭塞不通", "包藏羞辱", "受命而行，无咎，与同类共享福祉", "闭塞将息，大人吉；危险将亡，要系于桑树根上保住安稳", "闭塞倾覆，先闭后喜"], "天火同人": ["在门口与人相聚，无咎", "只与宗族亲近，有局限，有遗憾", "伏兵藏于草丛，登上高陵，三年不能兴起", "登上城墙却无法攻打，吉", "与人同心，先哭后笑，大军相遇", "在郊外与人同行，无悔"], "火天大有": ["不与有害之人交往，无咎；艰难时保持警惕则无咎", "用大车装载，有所前往，无咎", "公侯向天子献礼，小人做不到", "不自满，无咎", "诚信交接，威严而有礼，吉", "上天保佑，吉而无不利"], "地山谦": ["谦虚的君子，涉大河也吉", "谦虚有名声，守正吉", "辛劳而谦虚，有始有终，吉", "无所不利，发挥谦逊之德", "不以富贵自居，宜于征伐，无所不利", "以谦虚闻名，宜于征伐邑国"], "雷地豫": ["得意忘形地喜乐，凶", "坚定如石，不待一整天便醒悟，守正吉", "喜乐时犹豫张望，后悔迟来", "因喜乐而大有所获，不必疑虑，朋友会来聚集", "长期有病却不死", "昏沉的喜乐，事成后会变化，但无咎"], "泽雷随": ["职守有变动，守正则吉，出门交往会有功绩", "拉住孩童，失去了成年人", "拉住成年人，失去了孩童；跟随有所得，宜居守正", "随从有所获，守正仍凶；心存诚信在正道，光明磊落，无咎", "诚信于美善之道，吉", "被拘系又被绳索捆住，君王在西山祭祀"], "山风蛊": ["整治父亲留下的弊事，有子承继，父亲无咎，虽有危险而终吉", "整治母亲留下的弊事，不可固守常规", "整治父亲的弊事，有小悔，无大咎", "宽纵父亲的弊事，前往有遗憾", "整治父亲的弊事，得到美誉", "不事王侯，以高尚之志自处"], "地泽临": ["以诚感人而临民，守正吉", "以诚感人而临民，吉，无所不利", "以甘言临民，无所利，但忧虑而改，则无咎", "亲身临察，无咎", "以明智临民，是君王应有之道，吉", "以敦厚临民，吉，无咎"], "风地观": ["如孩童般观察，对小人无咎，对君子则有遗憾", "从门缝窥视，利于女子守正", "观察自身处境，决定进退", "观察国家的光辉，利于做王的宾客", "观察自己的所作所为，君子无咎", "观察他人的所作所为，君子无咎"], "火雷噬嗑": ["脚上戴刑具，遮住了脚趾，无咎", "咬穿皮肤，遮住了鼻子，无咎", "咬到腊肉，遇到毒，小有遗憾，无咎", "咬到带骨干肉，得到金属箭矢，艰苦守正则吉", "咬到干肉，得到黄金，守正有危险，无咎", "枷锁套在颈上，遮住耳朵，凶"], "山火贲": ["装饰脚趾，放下车子徒步前行", "装饰胡须", "润泽如水，长久守正则吉", "装饰白马，有人求婚，并非强盗", "在山丘园圃中装饰，以少量帛为礼，有遗憾，终吉", "以白色装饰，朴素无咎"], "山地剥": ["剥去床脚，危及正道，凶", "剥去床板，凶", "剥削之中，无咎", "剥到床肤，凶", "如串鱼般有序，得到宫人宠幸，无所不利", "大果实不吃，君子得车驾，小人则剥去房屋"], "地雷复": ["不远离便能返回，没有大悔，大吉", "休养后返回，吉", "频繁返回，有危险，但无咎", "与中行者独自返回", "敦厚地返回，无悔", "迷途返回，凶，有灾；用兵必败，国君也凶，十年不能征行"], "天雷无妄": ["不妄为，前往吉", "不耕种却有收获，不开荒却有田地，有所前往则利", "无妄之灾，牛被牵走，行人得之，邑人遭殃", "守正则无咎", "无妄之病，不必吃药，自会痊愈，有喜", "无妄而行，有灾，无所利"], "山天大畜": ["有危险，停止前行则利", "车轴脱落", "良马驰逐，利于艰苦守正；日日演练车驾防卫，利于前往", "给小牛戴上横木防抵触，大吉", "给猪去掉獠牙，吉", "天路通达，亨通"], "山雷颐": ["舍弃灵龟，看我流涎垂食，凶", "颠倒供养，违背常理，到山丘求养，前往则凶", "违背供养之道，守正也凶，十年不可用，无所利", "颠倒供养却吉；虎视眈眈，欲望追逐，无咎", "违背常理，守正则吉，不可涉大河", "依赖他人供养，有危险但吉，利于涉大河"], "泽风大过": ["用白茅垫底，无咎", "枯杨生新芽，老人得少妻，无所不利", "栋梁弯曲，凶", "栋梁隆起，吉；但仍有遗憾", "枯杨开花，老妇得少夫，无咎也无誉", "涉水过深，没过头顶，凶，但无咎"], "坎为水": ["重重险陷，掉进深坑，凶", "身处险中，求取小有所得", "来来去去都是险坑，陷入深坑，不可妄动", "一樽酒、两簋食，用瓦器从窗户递入，终无咎", "水未满，但已平复，无咎", "被绳索捆绑，置于荆棘丛中，三年不得出，凶"], "离为火": ["脚步错乱，谨慎则无咎", "如黄色的光明，大吉", "太阳西斜不击缶歌唱，就会有老年人的悲叹，凶", "突然而来，如烈火焚烧，死亡，被弃", "流泪不止，哀戚叹息，吉", "王出征有嘉奖，斩首领而不伤众人，无咎"], "泽山咸": ["感应在脚趾", "感应在小腿，凶，安居则吉", "感应在大腿，执持随从，前往有遗憾", "守正则吉，悔恨消失，心意往来不定，朋友顺从你的想法", "感应在背脊，无悔", "感应在面颊与舌，只是言语上的交流"], "雷风恒": ["深求恒久，守正凶，无所利", "悔恨消失", "不恒守德行，或受羞辱，守正有遗憾", "田中无禽，无所获", "恒守德行，守正；妇人吉，夫子则凶", "急于求恒，凶"], "天山遁": ["退遁落在尾后，有危险，不可前往", "用黄牛皮革紧紧束缚，谁也无法解脱", "被牵制而退遁，有病有危险，畜养臣仆则吉", "喜欢退遁，君子吉，小人不能", "美好地退遁，守正吉", "远远退遁，无所不利"], "雷天大壮": ["壮在脚趾，前进凶，但有诚信", "守正则吉", "小人依仗强壮，君子不妄为，守正有危险；公羊撞篱笆，角被卡住", "守正吉，悔恨消失；篱笆破开不再受困，壮如大车之轴", "在易地丢了羊，无悔", "公羊撞篱笆，进退两难，无所利，艰难则吉"], "火地晋": ["前进时受挫，守正吉；没有诚信，宽裕则无咎", "前进时忧愁，守正吉，承受母亲的福泽", "众人信任，悔恨消失", "前进如大鼠窃取，守正有危险", "悔恨消失，得失不必担忧，前往吉，无所不利", "晋升到角尖，用来讨伐邑国，虽险但无咎，守正有遗憾"], "地火明夷": ["光明之鸟向下飞，垂下翅膀。君子出行三日不食，有所前往，主人有言", "光明受伤，伤在左腿，用拯救之马壮健，吉", "光明者到南方狩猎，获大首领，不可急于守正", "进入左腹，获得光明之心，于是走出门庭", "箕子处于光明被掩之时，利于守正", "光明隐晦，先升上天空，后又坠入地下"], "风火家人": ["闲暇时治理家庭，悔恨消失", "无所遂愿，在家主持饮食，守正吉", "家人过于严厉，悔而吉；妇孺嬉笑放纵，终有遗憾", "使家道富足，大吉", "君王以家道感化天下，无忧，吉", "有诚信而威严，终吉"], "火泽睽": ["悔恨消失，马丢了不必追，自会回来；遇恶人，无咎", "在巷中遇到主人，无咎", "看见车被拉、牛被拖、人被刺面，起初睽违，后终能和好", "孤独睽违，遇到贤人，交往有诚信，危险但无咎", "悔恨消失，宗族亲人咬肉而来，前往无咎", "孤独睽违，见猪背泥、载鬼一车，先张弓后放下；并非强盗而是婚媾，遇雨则吉"], "水山蹇": ["前行艰难，回来得到赞誉", "君王的臣子困于艰难，并非为了自身", "前行艰难，回来返归", "前行艰难，回来连结", "大难之中，朋友来相助", "前行艰难，回来则大有所得，吉；利于见大人"], "雷水解": ["无咎", "田猎获三狐，得黄色的箭，守正吉", "背负重物又乘车，招来盗寇，守正有遗憾", "解开脚上的束缚，朋友来聚，有诚信", "君子开始解脱，吉；对小人也有诚信", "公侯在高墙上射隼，获之，无所不利"], "山泽损": ["尽快完成本分之事，无咎，斟酌减损", "利于守正，前行则凶；不减损而增益", "三人同行则减一人，一人独行则得朋友", "减损疾病，使之迅速痊愈，有喜，无咎", "有人增益你，即使价值十朋的龟也违抗不了，大吉", "不减损而增益，无咎，守正吉，利于前往，得到臣仆而无家室"], "风雷益": ["利于作大事，大吉，无咎", "有人增益你，即使价值十朋的龟也违抗不了，守正吉；王用来祭上帝，吉", "在凶事中得益，无咎；有诚信，行于中道，报告公侯并献圭", "行于中道，告诉公侯，公侯听从，利于迁都", "诚信施惠于人，不问也大吉", "无人增益，甚至有人攻击，心志不恒定，凶"], "泽天夬": ["向前脚趾用力，前往不能取胜，是过错", "惕惧呼号，夜间有敌，不必担忧", "颧骨受伤，有凶；君子果断，独行遇雨，被淋湿而有愠怒，无咎", "臀部没有皮肤，行走迟疑；牵羊则悔消，但听话不相信", "如苋菜般果断，行于中道，无咎", "无呼号，终有凶"], "天风姤": ["系在金制的柅上，守正吉；前往则见凶，瘦猪仍然蹢躅", "包裹鱼，无咎，但不宜待客", "臀部没有皮肤，行走迟疑，有危险，但无大咎", "包裹中没有鱼，招致凶险", "用杞木包瓜，含章美德，有物从天而降", "角上相遇，有遗憾，无咎"], "泽地萃": ["诚信不能始终，于是乱而又聚；若呼号，一握手即转为笑，不必担忧，前往无咎", "被引而吉，无咎；诚信可用薄祭", "聚集时叹息，无所利，前往无咎，小有遗憾", "大吉，无咎", "聚集在尊位，无咎；无诚信则要长久守正，悔消", "哭泣涕泪，无咎"], "地风升": ["顺势上升，大吉", "诚信则利于薄祭，无咎", "升上虚空的邑城", "君王在岐山祭祀，吉无咎", "守正吉，逐级上升", "昏昧上升，利于不息地守正"], "泽水困": ["臀部困于树根，陷入幽谷，三年不见天日", "困于酒食之中，红色蔽膝才来，利于祭祀，征行凶，无咎", "困于石头，依在蒺藜上，回宫不见妻子，凶", "慢慢而来，困于金车，有遗憾，但能有始有终", "受刑致残，困于红色蔽膝，才慢慢转喜，利于祭祀", "困于葛藤之中，身处危高，说动则悔，有悔，征行吉"], "水风井": ["井底有泥，无人汲饮，旧井也无禽鸟", "井谷中射鲋鱼，瓮已漏了", "井已淘净却无人饮用，使我心中悲伤；可以汲水，君王明察，共同蒙福", "井壁修整，无咎", "井水清冽，寒泉可饮", "井口不加遮盖，有诚信则大吉"], "泽火革": ["用黄牛皮革巩固", "在己日才变革，征行吉，无咎", "征行凶，守正有危险；变革之议多次商讨，才能有诚信", "悔消，有诚信，变更命令，吉", "大人如虎变，未占卜已有诚信", "君子如豹变，小人改换面容，征行凶，安居守正则吉"], "火风鼎": ["鼎足颠倒，利于倒出污物，得到妾及其子，无咎", "鼎中有食，仇人有病不能近我，吉", "鼎耳改变，行路堵塞，雉肉不能吃，下雨而悔消，终吉", "鼎足折断，覆没公家美食，形状狼狈，凶", "鼎有黄色的耳与金铉，利于守正", "鼎有玉铉，大吉，无所不利"], "震为雷": ["雷来惊恐，后又笑语欢畅，吉", "雷来危险，丢失财物，登上九陵，不必追，七日得回", "雷震惊恐，行动中无灾", "雷震陷入泥中", "雷来来去去有危险，但无损失，有所行动", "雷震惊恐，视线慌乱，征行凶；雷不震自身而震邻居，无咎，婚媾有言"], "艮为山": ["止住脚趾，无咎，利于长久守正", "止住小腿，不能拯救随从，心中不快", "止住腰胁，撕裂脊背，危险，心如焚", "止住身躯，无咎", "止住面颊，言语有序，悔消", "敦厚而止，吉"], "风山渐": ["鸿雁渐进水岸，小孩有危险，有言语，无咎", "鸿雁渐进磐石，饮食和乐，吉", "鸿雁渐进陆地，丈夫出征不返，妇人孕而不育，凶；利于御寇", "鸿雁渐进树木，或得椽桷之栖，无咎", "鸿雁渐进山陵，三年妇人不孕，终无人能胜，吉", "鸿雁渐进陆地，羽毛可作仪饰，吉"], "雷泽归妹": ["以陪嫁之媵随嫁，跛脚能行，征行吉", "眼瞎能看，利于幽隐之人守正", "以贱妾为正妻，又反归为媵", "出嫁愆期，迟归但有时机", "帝乙嫁妹，其君之袖不如媵妾之袖华美；月近望，吉", "女子捧空筐，男子杀羊不见血，无所利"], "雷火丰": ["遇到配偶之主，虽十日无咎，前往有所嘉尚", "草席遮光，日中见北斗，前往则生疑疾，有诚信而发奋，吉", "光大如沛，日中见微光，折断右臂，无咎", "草席遮光，日中见北斗，遇平等之主，吉", "来有光彩，有庆誉，吉", "大屋遮蔽门户，窥之寂静无人，三年不见，凶"], "火山旅": ["旅途琐碎，自取灾祸", "旅居客舍，怀抱钱财，得到童仆，守正", "旅舍被焚，丧失童仆，守正有危险", "旅居寓所，得到资斧，我心不快", "射雉鸡，一箭射失，终因此得誉命", "鸟焚其巢，旅人先笑后号咷；在易地丢牛，凶"], "巽为风": ["进退不定，利于武人守正", "伏在床下，用史巫之术繁多，吉，无咎", "频繁顺从，有遗憾", "悔消，田猎获三等禽", "守正吉，悔消，无所不利；开始无而终有，庚前三日、庚后三日，吉", "伏在床下，丧失资斧，守正也凶"], "兑为泽": ["和悦而兑，吉", "诚信地和悦，吉，悔消", "来求和悦，凶", "商量和悦，未安宁，但有疾病中的喜悦", "诚信于剥削之人，有危险", "引导喜悦，不正则凶"], "风水涣": ["用拯救之马壮健，吉，悔消", "涣散时奔向几案，悔消", "涣散其身，无悔", "涣散其群，大吉；涣散有丘陵，非常人所能想到", "涣散汗发大号令，涣散王居，无咎", "涣散其血，远去离开，无咎"], "水泽节": ["不出户庭，无咎", "不出门庭，凶", "不节制，则叹息，无咎", "安于节制，亨通", "甘于节制，吉，前往有所嘉尚", "苦于节制，守正则凶，悔消"], "风泽中孚": ["安心守信，吉；有他念则不安", "鹤在阴处鸣叫，幼鹤应和；我有好酒，与你共享", "遇到敌对，有时击鼓，有时停止，有时哭泣，有时歌唱", "月近望，马匹丢失，无咎", "诚信相牵，无咎", "鸡鸣声登天，守正则凶"], "雷山小过": ["飞鸟之凶", "越过祖父，遇见祖母；不及君主，遇到臣子，无咎", "不防过失，有人或会伤害，凶", "无咎，不过度地遇到，前往要戒惧，不必长久守正", "密云不雨，从西郊而来，公用弋箭在穴中射取", "不遇而过，飞鸟离去，凶，这叫灾祸"], "水火既济": ["拖着车轮，打湿了尾巴，无咎", "妇人丢了头饰，不必追，七日后得回", "高宗征伐鬼方，三年才胜，小人不可任用", "用破衣絮补船，终日戒备", "东邻杀牛祭祀，不如西邻薄祭，实际得福", "打湿了头，有危险"], "火水未济": ["打湿了尾巴，有遗憾", "拖着车轮，守正吉", "未济，征行凶，利于涉大河", "守正吉，悔消，震怒而征伐鬼方，三年后受大国赏赐", "守正无悔，君子之光，有诚信则吉", "有诚信饮酒，无咎；打湿了头，失去了分寸"]};
+
+  function hexOf(bits){
+    const l = trigramIndex(bits.slice(0,3)), u = trigramIndex(bits.slice(3,6));
+    return HEXAGRAMS[u*8 + l];
+  }
+  const YAO_POS_NAMES = ["初","二","三","四","五","上"];
+  // 点击某一爻：显示本卦或变卦对应爻位的爻辞（需六爻已成）
+  function onYaoClick(e){
+    const row = e.target.closest('.yao-row');
+    if(!row || throws.length < 6) return;
+    const stack = row.parentElement;
+    const isBian = stack.id === 'bianStack';
+    // 栈内自上而下排列：第 0 个为上爻
+    const pos = 5 - Array.from(stack.children).indexOf(row);
+    const benBits = throws.map(t => t.yin ? 0 : 1);
+    const bits = isBian
+      ? throws.map(t => t.moving ? (t.yin ? 1 : 0) : (t.yin ? 0 : 1))
+      : benBits;
+    const hex = hexOf(bits);
+    const txt = (YAOCI[hex.name] || [])[pos] || '';
+    document.querySelectorAll('.yao-row.active').forEach(r => r.classList.remove('active'));
+    row.classList.add('active');
+    const plain = (BAIHUA[hex.name] || [])[pos] || '';
+    const box = $('yaoText');
+    box.innerHTML = `<div class="yt-head">${isBian ? '之卦' : '本卦'} · ${escapeHTML(hex.name)} · ${YAO_POS_NAMES[pos]}爻</div><div class="yt-body">${escapeHTML(txt)}</div><div class="yt-plain"><b>白话</b>：${escapeHTML(plain)}</div>`;
+    box.style.display = 'block';
+  }
+  benStack.addEventListener('click', onYaoClick);
+  bianStack.addEventListener('click', onYaoClick);
+
+  // 重置当前起卦
+  function resetSession(keepQuestion){
+    if(isCasting) return;
+    throws = [];
+    sessionQuestion = keepQuestion ? questionInput.value.trim() : "";
+    sessionId = Date.now();
+    coinFaces = [true, true, true];
+    renderCoins();
+    benStack.innerHTML = "";
+    bianStack.innerHTML = "";
+    throwHistory.innerHTML = "";
+    readingBox.innerHTML = "";
+    readingBox.style.display = "none";
+    $("yaoText").style.display = "none";
+    spreadSection.classList.remove("show");
+    bianColumn.style.display = "none";
+    benCaption.textContent = "本卦 · 待成";
+    progressTxt.textContent = "0 / 6 爻";
+    throwStatus.innerHTML = "未起卦 · 请静心默念所问";
+    castBtn.textContent = "开始起卦";
+    castBtn.disabled = false;
+    autoBtn.disabled = true;
+  }
+
+  // 开始/继续起卦
+  castBtn.addEventListener("click", async () => {
+    if(isCasting) return;
+    if(throws.length === 0){
+      sessionQuestion = questionInput.value.trim();
+      sessionId = Date.now();
+      spreadSection.classList.add("show");
+      renderPartialStacks();
+      spreadSection.scrollIntoView({behavior:"smooth", block:"nearest"});
+    }
+    if(throws.length >= 6){
+      resetSession(true);
+      return;
+    }
+    await performOneThrow();
+  });
+
+  // 连掷余爻
+  autoBtn.addEventListener("click", async () => {
+    if(isCasting || throws.length === 0 || throws.length >= 6) return;
+    while(throws.length < 6){
+      await performOneThrow();
+      await new Promise(r => setTimeout(r, 220));
+    }
+  });
+
+  // 重新起卦
+  newBtn.addEventListener("click", () => {
+    resetSession(false);
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  resetBtn.addEventListener("click", () => {
+    resetSession(false);
+  });
+
+  archiveJumpBtn.addEventListener("click", () => {
+    $("archiveSection").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  /* =========================================================
+     四、本地卦象记录（无弹窗，安全读写）
+     ========================================================= */
+  const STORE_KEY = "wuzhu_divination_records_v1";
+
+  function getRecords(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){
+      return [];
+    }
+  }
+
+  function saveArchive(){
+    if(throws.length !== 6) return;
+    const benBits = throws.map(t => t.yin ? 0 : 1);
+    const lowerIdx = trigramIndex(benBits.slice(0,3));
+    const upperIdx = trigramIndex(benBits.slice(3,6));
+    const benHex = HEXAGRAMS[upperIdx * 8 + lowerIdx];
+    const hasMoving = throws.some(t => t.moving);
+    let bianName = "静卦";
+    if(hasMoving){
+      const bianBits = throws.map(t => t.moving ? (t.yin ? 1 : 0) : (t.yin ? 0 : 1));
+      const bLower = trigramIndex(bianBits.slice(0,3));
+      const bUpper = trigramIndex(bianBits.slice(3,6));
+      bianName = HEXAGRAMS[bUpper * 8 + bLower].name;
+    }
+
+    const record = {
+      id: sessionId || Date.now(),
+      time: new Date().toLocaleString("zh-CN", {hour12:false}),
+      question: sessionQuestion || "未记所问",
+      ben: benHex.name,
+      bian: bianName,
+      yaos: throws.map(t => ({yin:t.yin, moving:t.moving, label:t.label}))
+    };
+
+    let list = getRecords();
+    list = list.filter(x => x.id !== record.id);
+    list.unshift(record);
+    if(list.length > 20) list = list.slice(0, 20);
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify(list));
+    }catch(e){}
+    renderArchive();
+  }
+
+  function renderArchive(){
+    const list = getRecords();
+    if(!list.length){
+      archiveList.innerHTML = '<div class="archive-empty">尚无卦象记录。六爻成卦后将自动留存于此。</div>';
+      return;
+    }
+    archiveList.innerHTML = "";
+    list.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "archive-item";
+      const trans = item.bian && item.bian !== "静卦" ? ` → ${item.bian}` : "（静卦）";
+      div.innerHTML = `<span class="time">${escapeHTML(item.time)}</span>
+        <b>${escapeHTML(item.ben)}</b>${escapeHTML(trans)}
+        <div style="margin-top:3px;color:#7b6d5a;">所问：${escapeHTML(item.question)}</div>`;
+      archiveList.appendChild(div);
+    });
+  }
+
+  /* =========================================================
+     五、初始化
+     ========================================================= */
+  renderCoins();
+  renderArchive();
+})();
+</script>
+</body>
+</html>
